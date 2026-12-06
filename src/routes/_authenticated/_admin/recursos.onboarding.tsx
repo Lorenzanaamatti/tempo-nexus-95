@@ -30,9 +30,9 @@ export const Route = createFileRoute("/_authenticated/_admin/recursos/onboarding
   component: Onboarding,
   head: () => ({
     meta: [
-      { title: "Onboarding · IC APP" },
+      { title: "Onboarding · Interesante App" },
       { name: "description", content: "Benvinguda a Plusmusic i Interesante Compañía, diapositiva a diapositiva." },
-      { property: "og:title", content: "Onboarding · IC APP" },
+      { property: "og:title", content: "Onboarding · Interesante App" },
       { property: "og:description", content: "Benvinguda a Plusmusic i Interesante Compañía, diapositiva a diapositiva." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

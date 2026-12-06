@@ -15,9 +15,9 @@ export const Route = createFileRoute("/_authenticated/")({
   component: Bienvenida,
   head: () => ({
     meta: [
-      { title: "Bienvenida · IC APP" },
+      { title: "Bienvenida · Interesante App" },
       { name: "description", content: "Portada de la herramienta interna de Interesante Compañía." },
-      { property: "og:title", content: "Bienvenida · IC APP" },
+      { property: "og:title", content: "Bienvenida · Interesante App" },
       { property: "og:description", content: "Portada de la herramienta interna de Interesante Compañía." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

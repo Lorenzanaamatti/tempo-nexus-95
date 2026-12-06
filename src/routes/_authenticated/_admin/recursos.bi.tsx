@@ -4,9 +4,9 @@ export const Route = createFileRoute("/_authenticated/_admin/recursos/bi")({
   component: Bi,
   head: () => ({
     meta: [
-      { title: "BI · IC APP" },
+      { title: "BI · Interesante App" },
       { name: "description", content: "Cuadros de inteligencia de negocio de Interesante Compañía." },
-      { property: "og:title", content: "BI · IC APP" },
+      { property: "og:title", content: "BI · Interesante App" },
       { property: "og:description", content: "Cuadros de inteligencia de negocio de Interesante Compañía." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -10,9 +10,9 @@ export const Route = createFileRoute("/_authenticated/_admin/recursos/tutoriales
   component: Tutoriales,
   head: () => ({
     meta: [
-      { title: "Tutoriales y onboarding · IC APP" },
+      { title: "Tutoriales y onboarding · Interesante App" },
       { name: "description", content: "Onboarding de bienvenida y guías internas de Interesante Compañía." },
-      { property: "og:title", content: "Tutoriales y onboarding · IC APP" },
+      { property: "og:title", content: "Tutoriales y onboarding · Interesante App" },
       { property: "og:description", content: "Onboarding de bienvenida y guías internas de Interesante Compañía." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
