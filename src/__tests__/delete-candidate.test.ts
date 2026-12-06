@@ -10,11 +10,11 @@ test("borra solo el candidato seleccionado y exige confirmación de la eliminaci
   let method = "";
   const client = createClient<Database>("https://example.test", "test-key", {
     auth: { persistSession: false },
-    global: { fetch: async (input, init) => {
+    global: { fetch: Object.assign(async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
       url = String(input);
       method = init?.method ?? "";
       return new Response(JSON.stringify({ id }), { status: 200, headers: { "Content-Type": "application/json" } });
-    } },
+    }, { preconnect: fetch.preconnect }) },
   });
   await deleteCandidate(client, id);
   expect(method).toBe("DELETE");
@@ -25,7 +25,7 @@ test("borra solo el candidato seleccionado y exige confirmación de la eliminaci
 test("no indica éxito si los permisos impiden borrar el candidato", async () => {
   const client = createClient<Database>("https://example.test", "test-key", {
     auth: { persistSession: false },
-    global: { fetch: async () => new Response(JSON.stringify({ message: "Permission denied", code: "42501" }), { status: 403, headers: { "Content-Type": "application/json" } }) },
+    global: { fetch: Object.assign(async () => new Response(JSON.stringify({ message: "Permission denied", code: "42501" }), { status: 403, headers: { "Content-Type": "application/json" } }), { preconnect: fetch.preconnect }) },
   });
   await expect(deleteCandidate(client, id)).rejects.toMatchObject({ code: "42501" });
 });
