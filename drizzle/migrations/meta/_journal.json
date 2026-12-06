@@ -295,6 +295,13 @@
       "when": 1796587889281,
       "tag": "0041_restrict_fee_ranges_read",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796588290603,
+      "tag": "0042_candidate_presentations",
+      "breakpoints": true
     }
   ]
 }

@@ -1062,6 +1062,97 @@ export type Database = {
           },
         ]
       }
+      candidate_presentation_visits: {
+        Row: {
+          id: string
+          last_seen_at: string
+          max_slide: number
+          presentation_id: string
+          seconds: number
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          last_seen_at?: string
+          max_slide?: number
+          presentation_id: string
+          seconds?: number
+          started_at?: string
+        }
+        Update: {
+          id?: string
+          last_seen_at?: string
+          max_slide?: number
+          presentation_id?: string
+          seconds?: number
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "candidate_presentation_visits_presentation_id_fkey"
+            columns: ["presentation_id"]
+            isOneToOne: false
+            referencedRelation: "candidate_presentations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      candidate_presentations: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          email: string | null
+          first_access_at: string | null
+          id: string
+          last_access_at: string | null
+          max_slide: number
+          name: string
+          notes: string | null
+          questionnaire_status: string
+          token: string
+          total_seconds: number
+          updated_at: string
+          visit_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          first_access_at?: string | null
+          id?: string
+          last_access_at?: string | null
+          max_slide?: number
+          name: string
+          notes?: string | null
+          questionnaire_status?: string
+          token?: string
+          total_seconds?: number
+          updated_at?: string
+          visit_count?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          first_access_at?: string | null
+          id?: string
+          last_access_at?: string | null
+          max_slide?: number
+          name?: string
+          notes?: string | null
+          questionnaire_status?: string
+          token?: string
+          total_seconds?: number
+          updated_at?: string
+          visit_count?: number
+        }
+        Relationships: []
+      }
       career_plan_actions: {
         Row: {
           career_plan_id: string

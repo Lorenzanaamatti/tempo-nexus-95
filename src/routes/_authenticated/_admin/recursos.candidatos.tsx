@@ -1,0 +1,186 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentRole } from "@/lib/use-role";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+
+export const Route = createFileRoute("/_authenticated/_admin/recursos/candidatos")({
+  component: CandidatosPage,
+  head: () => ({ meta: [{ title: "Presentación a candidatos | Interesante Compañía" }] }),
+});
+
+const TOTAL = 7;
+const PUBLIC_ORIGIN = "https://interesante.app";
+const fmt = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+function fmtDur(s: number) {
+  if (!s) return "—";
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60);
+  return m < 60 ? `${m} min ${s % 60} s` : `${Math.floor(m / 60)} h ${m % 60} min`;
+}
+const QLABEL: Record<string, string> = { sin_empezar: "Sin empezar", empezado: "Empezado", terminado: "Terminado" };
+type SortKey = "created_at" | "first_access_at" | "last_access_at" | "name";
+
+function CandidatosPage() {
+  const { isBigC, loading } = useCurrentRole();
+  const qc = useQueryClient();
+  const [form, setForm] = useState({ name: "", email: "", notes: "" });
+  const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: "created_at", asc: false });
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["candidate-presentations"],
+    enabled: isBigC,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("candidate_presentations").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const visits = useQuery({
+    queryKey: ["candidate-presentation-visits", openId],
+    enabled: isBigC && !!openId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("candidate_presentation_visits").select("*")
+        .eq("presentation_id", openId!).order("started_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const create = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.from("candidate_presentations")
+        .insert({ name: form.name.trim(), email: form.email.trim() || null, notes: form.notes.trim() || null })
+        .select("token").single();
+      if (error) throw error;
+      return data.token;
+    },
+    onSuccess: async (token) => {
+      setForm({ name: "", email: "", notes: "" });
+      await qc.invalidateQueries({ queryKey: ["candidate-presentations"] });
+      void copy(token);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const toggle = useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { error } = await supabase.from("candidate_presentations").update({ active }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["candidate-presentations"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  async function copy(token: string) {
+    const url = `${PUBLIC_ORIGIN}/p/${token}`;
+    try { await navigator.clipboard.writeText(url); toast.success("Enlace copiado"); }
+    catch { toast.message(url); }
+  }
+
+  const rows = useMemo(() => {
+    const r = [...data];
+    r.sort((a, b) => {
+      const va = a[sort.key] as string | null; const vb = b[sort.key] as string | null;
+      if (!va && !vb) return 0; if (!va) return 1; if (!vb) return -1;
+      const c = sort.key === "name" ? va.localeCompare(vb, "es") : va < vb ? -1 : va > vb ? 1 : 0;
+      return sort.asc ? c : -c;
+    });
+    return r;
+  }, [data, sort]);
+
+  if (loading) return null;
+  if (!isBigC) return <p className="p-6 text-sm text-muted-foreground">Solo BIG C puede ver esta sección.</p>;
+
+  const Th = ({ k, children }: { k: SortKey; children: ReactNode }) => (
+    <th className="px-3 py-2 text-left font-medium">
+      <button type="button" className="hover:underline" onClick={() => setSort((s) => ({ key: k, asc: s.key === k ? !s.asc : k === "name" }))}>
+        {children}{sort.key === k ? (sort.asc ? " ↑" : " ↓") : ""}
+      </button>
+    </th>
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 p-6">
+      <div>
+        <h1 className="font-display text-3xl font-extrabold">Presentación a candidatos</h1>
+        <p className="text-sm text-muted-foreground">Cada candidato recibe un enlace único y solo ve su presentación.</p>
+      </div>
+
+      <form className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2"
+        onSubmit={(e) => { e.preventDefault(); if (form.name.trim()) create.mutate(); }}>
+        <Input placeholder="Nombre" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        <Input placeholder="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <Textarea className="sm:col-span-2" placeholder="Notas internas" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+        <div className="sm:col-span-2"><Button type="submit" disabled={create.isPending}>Crear candidato y copiar enlace</Button></div>
+      </form>
+
+      <div className="overflow-x-auto rounded-lg border bg-card">
+        <table className="w-full text-sm">
+          <thead className="border-b bg-muted/40">
+            <tr>
+              <Th k="name">Candidato</Th>
+              <th className="px-3 py-2 text-left font-medium">Abierto</th>
+              <Th k="first_access_at">Primer acceso</Th>
+              <Th k="last_access_at">Último acceso</Th>
+              <th className="px-3 py-2 text-left font-medium">Leído hasta</th>
+              <th className="px-3 py-2 text-left font-medium">Visitas</th>
+              <th className="px-3 py-2 text-left font-medium">Tiempo</th>
+              <th className="px-3 py-2 text-left font-medium">Cuestionario</th>
+              <th className="px-3 py-2 text-left font-medium">Activo</th>
+              <Th k="created_at">Creado</Th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading && <tr><td colSpan={11} className="px-3 py-6 text-center text-muted-foreground">Cargando…</td></tr>}
+            {!isLoading && rows.length === 0 && <tr><td colSpan={11} className="px-3 py-6 text-center text-muted-foreground">Aún no hay candidatos.</td></tr>}
+            {rows.map((r) => (
+              <Fragment key={r.id}>
+                <tr className="border-b last:border-0 hover:bg-muted/30">
+                  <td className="px-3 py-2">
+                    <button type="button" className="text-left font-medium hover:underline" onClick={() => setOpenId(openId === r.id ? null : r.id)}>{r.name}</button>
+                    {r.email && <div className="text-xs text-muted-foreground">{r.email}</div>}
+                  </td>
+                  <td className="px-3 py-2">{r.first_access_at ? "Sí" : "No"}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{fmt(r.first_access_at)}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{fmt(r.last_access_at)}</td>
+                  <td className="px-3 py-2">{r.max_slide ? `${r.max_slide}/${TOTAL}` : "—"}</td>
+                  <td className="px-3 py-2">{r.visit_count}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{fmtDur(r.total_seconds)}</td>
+                  <td className="px-3 py-2">{QLABEL[r.questionnaire_status] ?? r.questionnaire_status}</td>
+                  <td className="px-3 py-2"><Switch checked={r.active} onCheckedChange={(v) => toggle.mutate({ id: r.id, active: v })} aria-label="Enlace activo" /></td>
+                  <td className="px-3 py-2 whitespace-nowrap">{fmt(r.created_at)}</td>
+                  <td className="px-3 py-2"><Button size="sm" variant="outline" onClick={() => copy(r.token)}>Copiar enlace</Button></td>
+                </tr>
+                {openId === r.id && (
+                  <tr className="border-b bg-muted/20">
+                    <td colSpan={11} className="px-3 py-3">
+                      {r.notes && <p className="mb-2 text-sm"><span className="font-medium">Notas:</span> {r.notes}</p>}
+                      <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">Visitas</p>
+                      {visits.isLoading ? <p className="text-sm">Cargando…</p> : (visits.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Sin visitas.</p> : (
+                        <ul className="space-y-1 text-sm">
+                          {(visits.data ?? []).map((v) => (
+                            <li key={v.id}>{fmt(v.started_at)} · hasta {v.max_slide}/{TOTAL} · {fmtDur(v.seconds)}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

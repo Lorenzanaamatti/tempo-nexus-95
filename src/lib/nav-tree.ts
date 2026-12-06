@@ -171,6 +171,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { title: "Calendario general", to: "/calendar", search: { view: "global" }, icon: CalendarDays },
       { title: "Tutoriales", to: "/recursos/tutoriales", icon: Presentation },
       { title: "BI", to: "/recursos/bi", icon: BarChart3 },
+      { title: "Presentación a candidatos", to: "/recursos/candidatos", icon: Presentation, bigCOnly: true },
       { title: "Agentes IA", to: "/empresa/agentes", icon: Sparkles, bigCOnly: true },
       { title: "Auditoría", to: "/empresa/auditoria", icon: ShieldCheck, bigCOnly: true },
       { title: "Actividad de usuarios", to: "/empresa/actividad-usuarios", icon: ShieldCheck, bigCOnly: true },

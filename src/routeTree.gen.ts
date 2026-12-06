@@ -22,6 +22,7 @@ import { Route as AuthenticatedPendingRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
 import { Route as AuthenticatedVistaRouteImport } from './routes/_authenticated/vista'
 import { Route as AprobarTokenRouteImport } from './routes/aprobar.$token'
+import { Route as PTokenRouteImport } from './routes/p.$token'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as AuthenticatedAdminAgentActionsRouteImport } from './routes/_authenticated/_admin/agent-actions'
@@ -47,6 +48,8 @@ import { Route as AuthenticatedPortalPlanRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPortalPrensaRouteImport } from './routes/_authenticated/portal/prensa'
 import { Route as AuthenticatedPortalPropuestasRouteImport } from './routes/_authenticated/portal/propuestas'
 import { Route as AuthenticatedPortalProyectosRouteImport } from './routes/_authenticated/portal/proyectos'
+import { Route as PTokenIndexRouteImport } from './routes/p.$token.index'
+import { Route as PTokenCuestionarioRouteImport } from './routes/p.$token.cuestionario'
 import { Route as AuthenticatedAdminCandidaciesIndexRouteImport } from './routes/_authenticated/_admin/candidacies.index'
 import { Route as AuthenticatedAdminClientesIndexRouteImport } from './routes/_authenticated/_admin/clientes.index'
 import { Route as AuthenticatedAdminComposersIndexRouteImport } from './routes/_authenticated/_admin/composers.index'
@@ -133,6 +136,7 @@ import { Route as AuthenticatedAdminProductionsProductionIdRouteImport } from '.
 import { Route as AuthenticatedAdminProvidersIndexRouteImport } from './routes/_authenticated/_admin/providers.index'
 import { Route as AuthenticatedAdminRecursosIndexRouteImport } from './routes/_authenticated/_admin/recursos.index'
 import { Route as AuthenticatedAdminRecursosBiRouteImport } from './routes/_authenticated/_admin/recursos.bi'
+import { Route as AuthenticatedAdminRecursosCandidatosRouteImport } from './routes/_authenticated/_admin/recursos.candidatos'
 import { Route as AuthenticatedAdminRecursosOnboardingRouteImport } from './routes/_authenticated/_admin/recursos.onboarding'
 import { Route as AuthenticatedAdminRecursosTutorialesRouteImport } from './routes/_authenticated/_admin/recursos.tutoriales'
 import { Route as AuthenticatedAdminRosterOcupacionRouteImport } from './routes/_authenticated/_admin/roster_.ocupacion'
@@ -221,6 +225,11 @@ const AuthenticatedVistaRoute = AuthenticatedVistaRouteImport.update({
 const AprobarTokenRoute = AprobarTokenRouteImport.update({
   id: '/aprobar/$token',
   path: '/aprobar/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PTokenRoute = PTokenRouteImport.update({
+  id: '/p/$token',
+  path: '/p/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
@@ -368,6 +377,16 @@ const AuthenticatedPortalProyectosRoute =
     path: '/proyectos',
     getParentRoute: () => AuthenticatedPortalRoute,
   } as any)
+const PTokenIndexRoute = PTokenIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PTokenRoute,
+} as any)
+const PTokenCuestionarioRoute = PTokenCuestionarioRouteImport.update({
+  id: '/cuestionario',
+  path: '/cuestionario',
+  getParentRoute: () => PTokenRoute,
+} as any)
 const AuthenticatedAdminCandidaciesIndexRoute =
   AuthenticatedAdminCandidaciesIndexRouteImport.update({
     id: '/candidacies/',
@@ -884,6 +903,12 @@ const AuthenticatedAdminRecursosBiRoute =
     path: '/recursos/bi',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminRecursosCandidatosRoute =
+  AuthenticatedAdminRecursosCandidatosRouteImport.update({
+    id: '/recursos/candidatos',
+    path: '/recursos/candidatos',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminRecursosOnboardingRoute =
   AuthenticatedAdminRecursosOnboardingRouteImport.update({
     id: '/recursos/onboarding',
@@ -1041,6 +1066,7 @@ export interface FileRoutesByFullPath {
   '/portal': typeof AuthenticatedPortalRouteWithChildren
   '/vista': typeof AuthenticatedVistaRoute
   '/aprobar/$token': typeof AprobarTokenRoute
+  '/p/$token': typeof PTokenRouteWithChildren
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/agent-actions': typeof AuthenticatedAdminAgentActionsRoute
@@ -1065,7 +1091,9 @@ export interface FileRoutesByFullPath {
   '/portal/prensa': typeof AuthenticatedPortalPrensaRoute
   '/portal/propuestas': typeof AuthenticatedPortalPropuestasRoute
   '/portal/proyectos': typeof AuthenticatedPortalProyectosRoute
+  '/p/$token/cuestionario': typeof PTokenCuestionarioRoute
   '/portal/': typeof AuthenticatedPortalIndexRoute
+  '/p/$token/': typeof PTokenIndexRoute
   '/composers/$composerId': typeof AuthenticatedAdminComposersComposerIdRoute
   '/composers/new': typeof AuthenticatedAdminComposersNewRoute
   '/comunicacion/blog': typeof AuthenticatedAdminComunicacionBlogRoute
@@ -1130,6 +1158,7 @@ export interface FileRoutesByFullPath {
   '/production-companies/$companyId': typeof AuthenticatedAdminProductionCompaniesCompanyIdRoute
   '/productions/$productionId': typeof AuthenticatedAdminProductionsProductionIdRoute
   '/recursos/bi': typeof AuthenticatedAdminRecursosBiRoute
+  '/recursos/candidatos': typeof AuthenticatedAdminRecursosCandidatosRoute
   '/recursos/onboarding': typeof AuthenticatedAdminRecursosOnboardingRoute
   '/recursos/tutoriales': typeof AuthenticatedAdminRecursosTutorialesRoute
   '/roster/ocupacion': typeof AuthenticatedAdminRosterOcupacionRoute
@@ -1211,7 +1240,9 @@ export interface FileRoutesByTo {
   '/portal/prensa': typeof AuthenticatedPortalPrensaRoute
   '/portal/propuestas': typeof AuthenticatedPortalPropuestasRoute
   '/portal/proyectos': typeof AuthenticatedPortalProyectosRoute
+  '/p/$token/cuestionario': typeof PTokenCuestionarioRoute
   '/portal': typeof AuthenticatedPortalIndexRoute
+  '/p/$token': typeof PTokenIndexRoute
   '/composers/$composerId': typeof AuthenticatedAdminComposersComposerIdRoute
   '/composers/new': typeof AuthenticatedAdminComposersNewRoute
   '/comunicacion/blog': typeof AuthenticatedAdminComunicacionBlogRoute
@@ -1276,6 +1307,7 @@ export interface FileRoutesByTo {
   '/production-companies/$companyId': typeof AuthenticatedAdminProductionCompaniesCompanyIdRoute
   '/productions/$productionId': typeof AuthenticatedAdminProductionsProductionIdRoute
   '/recursos/bi': typeof AuthenticatedAdminRecursosBiRoute
+  '/recursos/candidatos': typeof AuthenticatedAdminRecursosCandidatosRoute
   '/recursos/onboarding': typeof AuthenticatedAdminRecursosOnboardingRoute
   '/recursos/tutoriales': typeof AuthenticatedAdminRecursosTutorialesRoute
   '/roster/ocupacion': typeof AuthenticatedAdminRosterOcupacionRoute
@@ -1337,6 +1369,7 @@ export interface FileRoutesById {
   '/_authenticated/portal': typeof AuthenticatedPortalRouteWithChildren
   '/_authenticated/vista': typeof AuthenticatedVistaRoute
   '/aprobar/$token': typeof AprobarTokenRoute
+  '/p/$token': typeof PTokenRouteWithChildren
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -1362,7 +1395,9 @@ export interface FileRoutesById {
   '/_authenticated/portal/prensa': typeof AuthenticatedPortalPrensaRoute
   '/_authenticated/portal/propuestas': typeof AuthenticatedPortalPropuestasRoute
   '/_authenticated/portal/proyectos': typeof AuthenticatedPortalProyectosRoute
+  '/p/$token/cuestionario': typeof PTokenCuestionarioRoute
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
+  '/p/$token/': typeof PTokenIndexRoute
   '/_authenticated/_admin/composers/$composerId': typeof AuthenticatedAdminComposersComposerIdRoute
   '/_authenticated/_admin/composers/new': typeof AuthenticatedAdminComposersNewRoute
   '/_authenticated/_admin/comunicacion/blog': typeof AuthenticatedAdminComunicacionBlogRoute
@@ -1427,6 +1462,7 @@ export interface FileRoutesById {
   '/_authenticated/_admin/production-companies/$companyId': typeof AuthenticatedAdminProductionCompaniesCompanyIdRoute
   '/_authenticated/_admin/productions/$productionId': typeof AuthenticatedAdminProductionsProductionIdRoute
   '/_authenticated/_admin/recursos/bi': typeof AuthenticatedAdminRecursosBiRoute
+  '/_authenticated/_admin/recursos/candidatos': typeof AuthenticatedAdminRecursosCandidatosRoute
   '/_authenticated/_admin/recursos/onboarding': typeof AuthenticatedAdminRecursosOnboardingRoute
   '/_authenticated/_admin/recursos/tutoriales': typeof AuthenticatedAdminRecursosTutorialesRoute
   '/_authenticated/_admin/roster_/ocupacion': typeof AuthenticatedAdminRosterOcupacionRoute
@@ -1488,6 +1524,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/vista'
     | '/aprobar/$token'
+    | '/p/$token'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/agent-actions'
@@ -1512,7 +1549,9 @@ export interface FileRouteTypes {
     | '/portal/prensa'
     | '/portal/propuestas'
     | '/portal/proyectos'
+    | '/p/$token/cuestionario'
     | '/portal/'
+    | '/p/$token/'
     | '/composers/$composerId'
     | '/composers/new'
     | '/comunicacion/blog'
@@ -1577,6 +1616,7 @@ export interface FileRouteTypes {
     | '/production-companies/$companyId'
     | '/productions/$productionId'
     | '/recursos/bi'
+    | '/recursos/candidatos'
     | '/recursos/onboarding'
     | '/recursos/tutoriales'
     | '/roster/ocupacion'
@@ -1658,7 +1698,9 @@ export interface FileRouteTypes {
     | '/portal/prensa'
     | '/portal/propuestas'
     | '/portal/proyectos'
+    | '/p/$token/cuestionario'
     | '/portal'
+    | '/p/$token'
     | '/composers/$composerId'
     | '/composers/new'
     | '/comunicacion/blog'
@@ -1723,6 +1765,7 @@ export interface FileRouteTypes {
     | '/production-companies/$companyId'
     | '/productions/$productionId'
     | '/recursos/bi'
+    | '/recursos/candidatos'
     | '/recursos/onboarding'
     | '/recursos/tutoriales'
     | '/roster/ocupacion'
@@ -1783,6 +1826,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal'
     | '/_authenticated/vista'
     | '/aprobar/$token'
+    | '/p/$token'
     | '/_authenticated/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
@@ -1808,7 +1852,9 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/prensa'
     | '/_authenticated/portal/propuestas'
     | '/_authenticated/portal/proyectos'
+    | '/p/$token/cuestionario'
     | '/_authenticated/portal/'
+    | '/p/$token/'
     | '/_authenticated/_admin/composers/$composerId'
     | '/_authenticated/_admin/composers/new'
     | '/_authenticated/_admin/comunicacion/blog'
@@ -1873,6 +1919,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_admin/production-companies/$companyId'
     | '/_authenticated/_admin/productions/$productionId'
     | '/_authenticated/_admin/recursos/bi'
+    | '/_authenticated/_admin/recursos/candidatos'
     | '/_authenticated/_admin/recursos/onboarding'
     | '/_authenticated/_admin/recursos/tutoriales'
     | '/_authenticated/_admin/roster_/ocupacion'
@@ -1928,6 +1975,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   AprobarTokenRoute: typeof AprobarTokenRoute
+  PTokenRoute: typeof PTokenRouteWithChildren
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicCronSyncProduccionesEspanolasRoute: typeof ApiPublicCronSyncProduccionesEspanolasRoute
@@ -2026,6 +2074,13 @@ declare module '@tanstack/react-router' {
       path: '/aprobar/$token'
       fullPath: '/aprobar/$token'
       preLoaderRoute: typeof AprobarTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p/$token': {
+      id: '/p/$token'
+      path: '/p/$token'
+      fullPath: '/p/$token'
+      preLoaderRoute: typeof PTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.lovable/oauth/consent': {
@@ -2202,6 +2257,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/portal/proyectos'
       preLoaderRoute: typeof AuthenticatedPortalProyectosRouteImport
       parentRoute: typeof AuthenticatedPortalRoute
+    }
+    '/p/$token/': {
+      id: '/p/$token/'
+      path: '/'
+      fullPath: '/p/$token/'
+      preLoaderRoute: typeof PTokenIndexRouteImport
+      parentRoute: typeof PTokenRoute
+    }
+    '/p/$token/cuestionario': {
+      id: '/p/$token/cuestionario'
+      path: '/cuestionario'
+      fullPath: '/p/$token/cuestionario'
+      preLoaderRoute: typeof PTokenCuestionarioRouteImport
+      parentRoute: typeof PTokenRoute
     }
     '/_authenticated/_admin/candidacies/': {
       id: '/_authenticated/_admin/candidacies/'
@@ -2805,6 +2874,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRecursosBiRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/_admin/recursos/candidatos': {
+      id: '/_authenticated/_admin/recursos/candidatos'
+      path: '/recursos/candidatos'
+      fullPath: '/recursos/candidatos'
+      preLoaderRoute: typeof AuthenticatedAdminRecursosCandidatosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/_admin/recursos/onboarding': {
       id: '/_authenticated/_admin/recursos/onboarding'
       path: '/recursos/onboarding'
@@ -3110,6 +3186,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminProductionCompaniesCompanyIdRoute: typeof AuthenticatedAdminProductionCompaniesCompanyIdRoute
   AuthenticatedAdminProductionsProductionIdRoute: typeof AuthenticatedAdminProductionsProductionIdRoute
   AuthenticatedAdminRecursosBiRoute: typeof AuthenticatedAdminRecursosBiRoute
+  AuthenticatedAdminRecursosCandidatosRoute: typeof AuthenticatedAdminRecursosCandidatosRoute
   AuthenticatedAdminRecursosOnboardingRoute: typeof AuthenticatedAdminRecursosOnboardingRoute
   AuthenticatedAdminRecursosTutorialesRoute: typeof AuthenticatedAdminRecursosTutorialesRoute
   AuthenticatedAdminRosterOcupacionRoute: typeof AuthenticatedAdminRosterOcupacionRoute
@@ -3281,6 +3358,8 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminProductionsProductionIdRoute:
     AuthenticatedAdminProductionsProductionIdRoute,
   AuthenticatedAdminRecursosBiRoute: AuthenticatedAdminRecursosBiRoute,
+  AuthenticatedAdminRecursosCandidatosRoute:
+    AuthenticatedAdminRecursosCandidatosRoute,
   AuthenticatedAdminRecursosOnboardingRoute:
     AuthenticatedAdminRecursosOnboardingRoute,
   AuthenticatedAdminRecursosTutorialesRoute:
@@ -3403,6 +3482,19 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface PTokenRouteChildren {
+  PTokenCuestionarioRoute: typeof PTokenCuestionarioRoute
+  PTokenIndexRoute: typeof PTokenIndexRoute
+}
+
+const PTokenRouteChildren: PTokenRouteChildren = {
+  PTokenCuestionarioRoute: PTokenCuestionarioRoute,
+  PTokenIndexRoute: PTokenIndexRoute,
+}
+
+const PTokenRouteWithChildren =
+  PTokenRoute._addFileChildren(PTokenRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
@@ -3411,6 +3503,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   AprobarTokenRoute: AprobarTokenRoute,
+  PTokenRoute: PTokenRouteWithChildren,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicCronSyncProduccionesEspanolasRoute:
