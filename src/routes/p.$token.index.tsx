@@ -114,9 +114,9 @@ function Deck() {
     >
       {/* Panel negro: logotipo grande, número y título */}
       <section className="hidden h-dvh flex-col justify-between p-12 xl:p-16 lg:flex" style={{ background: BRAND.ink, color: BRAND.paper }}>
-        <Wordmark className="text-[5.2vw]" />
+        <Wordmark className="text-[3.4vw]" />
         <div key={`n${idx}`} className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="font-display text-[8vw] font-extrabold leading-[0.8] tracking-[-0.06em]">
+          <div className="font-display text-[5vw] font-extrabold leading-[0.8] tracking-[-0.06em]">
             {pad(idx + 1)}<RecDot size="0.14em" />
           </div>
           <h1 style={{ color: BRAND.paper }} className="mt-8 font-display text-[3.4vw] font-normal leading-[1] tracking-[-0.035em]">{slide.title}</h1>
@@ -135,23 +135,23 @@ function Deck() {
           </div>
         </section>
 
-        <article key={idx} className="mx-auto flex min-h-full max-w-[600px] lg:max-w-[760px] flex-col justify-center px-7 py-12 animate-in fade-in duration-700 lg:px-0 lg:py-28">
-          <div className="space-y-6">
+        <article key={idx} className="mx-auto flex min-h-full max-w-[600px] lg:max-w-none flex-col justify-center px-7 py-12 animate-in fade-in duration-700 lg:px-[6vw] lg:py-[8vh]">
+          <div className="space-y-6 lg:space-y-[2.2vh]">
             {slide.blocks.map((b, i) => {
               if (b.kind === "lead") return (
-                <p key={i} className="font-display text-[1.6rem] font-normal leading-[1.18] tracking-[-0.02em] lg:text-[2.6rem]">{rich(b.text)}</p>
+                <p key={i} className="font-display text-[1.6rem] font-normal leading-[1.18] tracking-[-0.02em] lg:text-[max(2.6rem,2.7vw)]">{rich(b.text)}</p>
               );
               if (b.kind === "list") return (
                 <ul key={i} className="divide-y" style={{ borderColor: BRAND.ink }}>
                   {b.items.map((it, j) => (
-                    <li key={it} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 py-4 text-[1.0625rem] leading-relaxed lg:text-[1.375rem]" style={{ borderColor: "rgba(13,13,13,0.15)" }}>
+                    <li key={it} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 py-4 text-[1.0625rem] leading-relaxed lg:text-[max(1.375rem,1.45vw)]" style={{ borderColor: "rgba(13,13,13,0.15)" }}>
                       <span className="font-mono text-xs pt-1.5" style={{ color: BRAND.red }}>{pad(j + 1)}</span>
                       <span>{rich(it)}</span>
                     </li>
                   ))}
                 </ul>
               );
-              return <p key={i} className="text-[1.0625rem] leading-[1.7] lg:text-[1.375rem]" style={{ color: "rgba(13,13,13,0.78)" }}>{rich(b.text)}</p>;
+              return <p key={i} className="text-[1.0625rem] leading-[1.6] lg:text-[max(1.375rem,1.55vw)]" style={{ color: "rgba(13,13,13,0.78)" }}>{rich(b.text)}</p>;
             })}
           </div>
           {slide.cta && (
@@ -172,7 +172,7 @@ function Deck() {
 
       {/* Navegación */}
       <footer className="absolute inset-x-0 bottom-0 px-7 pb-6 pt-4 lg:left-[41.666%] lg:px-16 lg:pb-10" style={{ background: `linear-gradient(to top, ${BRAND.paper} 70%, transparent)` }}>
-        <div className="mx-auto flex max-w-[600px] lg:max-w-[760px] items-center gap-5">
+        <div className="mx-auto flex max-w-[600px] lg:max-w-none lg:px-[6vw] items-center gap-5">
           <span className="font-mono text-xs tracking-[0.12em]" aria-live="polite">
             <span style={{ color: BRAND.red }}>{pad(idx + 1)}</span>/{pad(total)}
           </span>
