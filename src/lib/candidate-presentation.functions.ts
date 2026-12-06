@@ -28,12 +28,22 @@ export const getCandidatePresentation = createServerFn({ method: "GET" })
   });
 
 export const startCandidateVisit = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ token: tokenSchema, slide: z.number().int().min(1).max(TOTAL_SLIDES) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ token: tokenSchema, slide: z.number().int().min(1).max(TOTAL_SLIDES), resumeVisitId: z.string().uuid().optional() }).parse(d))
   .handler(async ({ data }) => {
     const found = await findActive(data.token);
     if (!found) return { visitId: null };
     const { row, db } = found;
     const now = new Date().toISOString();
+    // Recargas, vuelta atrás o reaperturas en el mismo navegador no cuentan como visita nueva.
+    if (data.resumeVisitId) {
+      const { data: prev } = await db
+        .from("candidate_presentation_visits")
+        .select("id")
+        .eq("id", data.resumeVisitId)
+        .eq("presentation_id", row.id)
+        .maybeSingle();
+      if (prev) return { visitId: prev.id };
+    }
     const { data: visit } = await db
       .from("candidate_presentation_visits")
       .insert({ presentation_id: row.id, max_slide: data.slide })

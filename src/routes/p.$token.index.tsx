@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { getCandidatePresentation, startCandidateVisit, trackCandidateProgress } from "@/lib/candidate-presentation.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { SLIDES } from "@/components/candidate/slides";
 import { BRAND, RecDot, Unavailable, Wordmark } from "@/components/candidate/brand";
 
@@ -25,6 +26,8 @@ function PresentationPage() {
   if (!data.available) return <Unavailable />;
   return <Deck />;
 }
+
+const startingVisits = new Map<string, Promise<{ visitId: string | null }>>();
 
 function Deck() {
   const { token } = Route.useParams();
@@ -53,9 +56,22 @@ function Deck() {
 
   useEffect(() => {
     let cancelled = false;
-    start({ data: { token, slide: slideRef.current } })
-      .then((r) => { if (!cancelled) { visitRef.current = r.visitId; lastTick.current = Date.now(); } })
-      .catch(() => {});
+    const key = `cp-visit-${token}`;
+    void (async () => {
+      // El equipo con sesión iniciada (al revisar el enlace) no cuenta como visita.
+      const { data: auth } = await supabase.auth.getSession();
+      if (cancelled || auth.session) return;
+      let pending = startingVisits.get(token);
+      if (!pending) {
+        const resumeVisitId = localStorage.getItem(key) ?? undefined;
+        pending = start({ data: { token, slide: slideRef.current, resumeVisitId } });
+        startingVisits.set(token, pending);
+      }
+      const r = await pending;
+      if (r.visitId) localStorage.setItem(key, r.visitId);
+      visitRef.current = r.visitId;
+      lastTick.current = Date.now();
+    })().catch(() => {});
     const iv = window.setInterval(() => { if (document.visibilityState === "visible") flush(); }, 20000);
     const onVis = () => { if (document.visibilityState === "hidden") flush(); else lastTick.current = Date.now(); };
     document.addEventListener("visibilitychange", onVis);
