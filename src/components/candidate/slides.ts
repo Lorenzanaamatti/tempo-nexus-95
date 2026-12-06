@@ -52,7 +52,8 @@ export const SLIDES: Slide[] = [
     kicker: "05",
     title: "Nuestros partners",
     blocks: [
-      { kind: "lead", text: "Interesante Compañía tiene una división internacional. Representa a profesionales de otros países y busca acuerdos de reciprocidad con agencias de distintos países que compartan su visión y sus objetivos, de forma que algunos de nuestros clientes puedan estar representados también en esos mercados." },
+      { kind: "lead", text: "Interesante Compañía tiene una división internacional." },
+      { kind: "p", text: "Representa a profesionales de distintos territorios y busca acuerdos de reciprocidad con agencias de distintos países que compartan su visión y sus objetivos, de forma que algunos de nuestros clientes puedan estar representados también en esos mercados." },
       { kind: "p", text: "De la misma forma, estamos llegando a acuerdos con editoriales musicales de todo el mundo que puedan gestionar el cobro de tus derechos de autor, incluso cuando hayas firmado acuerdos editoriales con los estudios o las productoras." },
     ],
   },
