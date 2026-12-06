@@ -105,7 +105,6 @@ function Deck() {
           </div>
           <h1 style={{ color: BRAND.paper }} className="mt-10 font-display text-[3.4vw] font-normal leading-[1] tracking-[-0.035em]">{slide.title}</h1>
         </div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] opacity-60">Música para lo que se ve</p>
       </section>
 
       {/* Contenido */}
