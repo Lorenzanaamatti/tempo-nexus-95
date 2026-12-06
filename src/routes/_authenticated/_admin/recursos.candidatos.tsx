@@ -13,6 +13,7 @@ import { Trash2 } from "lucide-react";
 import { deleteCandidate } from "@/lib/delete-candidate";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/_admin/recursos/candidatos")({
   component: CandidatosPage,
@@ -171,14 +172,11 @@ function CandidatosPage() {
             {isLoading && <tr><td colSpan={11} className="px-3 py-6 text-center text-muted-foreground">Cargando…</td></tr>}
             {!isLoading && rows.length === 0 && <tr><td colSpan={11} className="px-3 py-6 text-center text-muted-foreground">Aún no hay candidatos.</td></tr>}
             {rows.map((r) => {
-              const ans = (r.questionnaire_answers ?? {}) as unknown as Record<string, string>;
-              const ansAt = (r.questionnaire_answers_at ?? {}) as unknown as Record<string, string>;
-              const subs = Array.isArray(r.questionnaire_submissions) ? (r.questionnaire_submissions as unknown as { at: string; answers: Record<string, string> }[]) : [];
               return (
               <Fragment key={r.id}>
                 <tr className="border-b last:border-0 hover:bg-muted/30">
                   <td className="px-3 py-2">
-                    <button type="button" className="text-left font-medium hover:underline" onClick={() => setOpenId(openId === r.id ? null : r.id)}>{r.name}</button>
+                    <Button type="button" variant="link" className="h-auto p-0 text-left font-medium" onClick={() => setOpenId(r.id)} aria-label={`Abrir ficha de ${r.name}`}>{r.name}</Button>
                     {r.email && <div className="text-xs text-muted-foreground">{r.email}</div>}
                   </td>
                   <td className="px-3 py-2">{r.first_access_at ? "Sí" : "No"}</td>
@@ -197,9 +195,30 @@ function CandidatosPage() {
                     </TooltipTrigger><TooltipContent>Borrar candidato</TooltipContent></Tooltip></TooltipProvider>
                   </div></td>
                 </tr>
-                {openId === r.id && (
-                  <tr className="border-b bg-muted/20">
-                    <td colSpan={11} className="px-3 py-3">
+              </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {rows.filter((r) => r.id === openId).map((r) => {
+        const ans = (r.questionnaire_answers ?? {}) as unknown as Record<string, string>;
+        const ansAt = (r.questionnaire_answers_at ?? {}) as unknown as Record<string, string>;
+        const subs = Array.isArray(r.questionnaire_submissions) ? (r.questionnaire_submissions as unknown as { at: string; answers: Record<string, string> }[]) : [];
+        return (
+          <Dialog key={r.id} open onOpenChange={(open) => { if (!open) setOpenId(null); }}>
+            <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="pr-6 text-2xl">{r.name}</DialogTitle>
+                <DialogDescription>{r.email ?? "Sin email"} · {QLABEL[r.questionnaire_status] ?? r.questionnaire_status}</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                  <div><dt className="text-muted-foreground">Primer acceso</dt><dd>{fmt(r.first_access_at)}</dd></div>
+                  <div><dt className="text-muted-foreground">Último acceso</dt><dd>{fmt(r.last_access_at)}</dd></div>
+                  <div><dt className="text-muted-foreground">Leído hasta</dt><dd>{r.max_slide}/{TOTAL}</dd></div>
+                  <div><dt className="text-muted-foreground">Visitas · tiempo</dt><dd>{r.visit_count} · {fmtDur(r.total_seconds)}</dd></div>
+                </dl>
                       {r.notes && <p className="mb-2 text-sm"><span className="font-medium">Notas:</span> {r.notes}</p>}
                       <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">
                         Cuestionario{r.questionnaire_submitted_at ? ` · enviado ${fmt(r.questionnaire_submitted_at)}` : ""}
@@ -260,15 +279,11 @@ function CandidatosPage() {
                           ))}
                         </ul>
                       )}
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        );
+      })}
       <AlertDialog open={toDelete !== null} onOpenChange={(open) => { if (!open && !remove.isPending) setToDelete(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
