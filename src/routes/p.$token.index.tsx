@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { getCandidatePresentation, startCandidateVisit, trackCandidateProgress } from "@/lib/candidate-presentation.functions";
 import { SLIDES } from "@/components/candidate/slides";
-import { BRAND, BrandLogo, Unavailable } from "@/components/candidate/brand";
+import { BRAND, RecDot, Unavailable, Wordmark } from "@/components/candidate/brand";
 
 export const Route = createFileRoute("/p/$token/")({
   validateSearch: (s: Record<string, unknown>) => z.object({ s: z.coerce.number().optional() }).parse({ s: s["s"] }),
@@ -86,7 +86,7 @@ function Deck() {
 
   return (
     <main
-      className="flex h-dvh flex-col overflow-hidden"
+      className="relative h-dvh overflow-hidden lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
       style={{ background: BRAND.paper, color: BRAND.ink }}
       onTouchStart={(e) => { const t = e.touches[0]; if (t) touch.current = { x: t.clientX, y: t.clientY }; }}
       onTouchEnd={(e) => {
@@ -96,60 +96,82 @@ function Deck() {
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? idx + 2 : idx);
       }}
     >
-      <header className="flex shrink-0 items-center justify-between px-7 pt-7 sm:px-14 sm:pt-10">
-        <BrandLogo />
-        <span className="font-mono text-xs tracking-[0.12em]" aria-live="polite">
-          <span style={{ color: BRAND.red }}>{pad(idx + 1)}</span> / {pad(total)}
-        </span>
-      </header>
+      {/* Panel negro: logotipo grande, número y título */}
+      <section className="hidden h-dvh flex-col justify-between p-12 xl:p-16 lg:flex" style={{ background: BRAND.ink, color: BRAND.paper }}>
+        <Wordmark className="text-[3.15vw]" />
+        <div key={`n${idx}`} className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="font-display text-[15vw] font-extrabold leading-[0.8] tracking-[-0.06em]">
+            {pad(idx + 1)}<RecDot size="0.14em" />
+          </div>
+          <h1 style={{ color: BRAND.paper }} className="mt-10 font-display text-[3.4vw] font-normal leading-[1] tracking-[-0.035em]">{slide.title}</h1>
+        </div>
+        <p className="font-mono text-xs uppercase tracking-[0.2em] opacity-60">Música para lo que se ve</p>
+      </section>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-7 sm:px-14">
-        <article key={idx} className="mx-auto flex min-h-full max-w-[680px] flex-col justify-center py-10 animate-in fade-in duration-500">
-          <p className="mb-5 font-mono text-xs uppercase tracking-[0.18em]">
-            <span style={{ color: BRAND.red }}>●</span> {slide.kicker}
-          </p>
-          <h1 className="mb-8 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
-            {slide.title}<span style={{ color: BRAND.red }}>.</span>
-          </h1>
-          <div className="space-y-5">
+      {/* Contenido */}
+      <div ref={scrollRef} className="h-dvh overflow-y-auto pb-28 lg:pb-0">
+        <section className="flex flex-col gap-10 px-7 pb-10 pt-8 lg:hidden" style={{ background: BRAND.ink, color: BRAND.paper }}>
+          <Wordmark className="text-[8.7vw]" />
+          <div key={`m${idx}`} className="animate-in fade-in duration-500">
+            <div className="font-display text-[34vw] font-extrabold leading-[0.8] tracking-[-0.06em]">
+              {pad(idx + 1)}<RecDot size="0.14em" />
+            </div>
+            <h1 style={{ color: BRAND.paper }} className="mt-6 font-display font-normal text-[11vw] leading-[1] tracking-[-0.035em]">{slide.title}</h1>
+          </div>
+        </section>
+
+        <article key={idx} className="mx-auto flex min-h-full max-w-[600px] flex-col justify-center px-7 py-12 animate-in fade-in duration-700 lg:px-0 lg:py-28">
+          <div className="space-y-6">
             {slide.blocks.map((b, i) => {
-              if (b.kind === "lead") return <p key={i} className="font-display text-xl leading-snug sm:text-2xl">{b.text}</p>;
+              if (b.kind === "lead") return (
+                <p key={i} className="font-display text-[1.6rem] font-normal leading-[1.18] tracking-[-0.02em] lg:text-[2rem]">{b.text}</p>
+              );
               if (b.kind === "list") return (
-                <ul key={i} className="space-y-3 border-l pl-5" style={{ borderColor: BRAND.ink }}>
-                  {b.items.map((it) => <li key={it} className="text-[1.0625rem] leading-relaxed">{it}</li>)}
+                <ul key={i} className="divide-y" style={{ borderColor: BRAND.ink }}>
+                  {b.items.map((it, j) => (
+                    <li key={it} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 py-4 text-[1.0625rem] leading-relaxed" style={{ borderColor: "rgba(13,13,13,0.15)" }}>
+                      <span className="font-mono text-xs pt-1.5" style={{ color: BRAND.red }}>{pad(j + 1)}</span>
+                      <span>{it}</span>
+                    </li>
+                  ))}
                 </ul>
               );
-              return <p key={i} className="text-[1.0625rem] leading-relaxed opacity-85">{b.text}</p>;
+              return <p key={i} className="text-[1.0625rem] leading-[1.7]" style={{ color: "rgba(13,13,13,0.78)" }}>{b.text}</p>;
             })}
           </div>
           {slide.cta && (
-            <div className="mt-10">
+            <div className="mt-12">
               <Link
                 to="/p/$token/cuestionario"
                 params={{ token }}
-                className="inline-flex items-center rounded-full px-7 py-4 font-display text-lg font-extrabold transition-opacity hover:opacity-85"
+                className="group inline-flex items-center gap-4 rounded-full py-5 pl-8 pr-6 font-display text-xl font-extrabold transition-transform hover:-translate-y-0.5"
                 style={{ background: BRAND.ink, color: BRAND.paper }}
               >
-                Ir al cuestionario<span style={{ color: BRAND.red }}>.</span>
+                Ir al cuestionario
+                <span className="inline-block h-3 w-3 rounded-full" style={{ background: BRAND.red }} />
               </Link>
             </div>
           )}
         </article>
       </div>
 
-      <footer className="shrink-0 px-7 pb-7 sm:px-14 sm:pb-10">
-        <div className="mx-auto flex max-w-[680px] items-center gap-5">
-          <button type="button" onClick={() => go(idx)} disabled={idx === 0} aria-label="Anterior"
-            className="font-mono text-2xl leading-none disabled:opacity-20">←</button>
+      {/* Navegación */}
+      <footer className="absolute inset-x-0 bottom-0 px-7 pb-6 pt-4 lg:left-[41.666%] lg:px-16 lg:pb-10" style={{ background: `linear-gradient(to top, ${BRAND.paper} 70%, transparent)` }}>
+        <div className="mx-auto flex max-w-[600px] items-center gap-5">
+          <span className="font-mono text-xs tracking-[0.12em]" aria-live="polite">
+            <span style={{ color: BRAND.red }}>{pad(idx + 1)}</span>/{pad(total)}
+          </span>
           <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={idx + 1}>
             {SLIDES.map((_, i) => (
               <button key={i} type="button" onClick={() => go(i + 1)} aria-label={`Ir a ${i + 1}`}
-                className="h-[3px] flex-1 rounded-full transition-colors"
-                style={{ background: i <= idx ? BRAND.ink : "rgba(13,13,13,0.15)" }} />
+                className="h-1 flex-1 rounded-full transition-colors"
+                style={{ background: i === idx ? BRAND.red : i < idx ? BRAND.ink : "rgba(13,13,13,0.15)" }} />
             ))}
           </div>
+          <button type="button" onClick={() => go(idx)} disabled={idx === 0} aria-label="Anterior"
+            className="flex h-11 w-11 items-center justify-center rounded-full border font-mono text-lg disabled:opacity-25" style={{ borderColor: BRAND.ink }}>←</button>
           <button type="button" onClick={() => go(idx + 2)} disabled={idx === total - 1} aria-label="Siguiente"
-            className="font-mono text-2xl leading-none disabled:opacity-20">→</button>
+            className="flex h-11 w-11 items-center justify-center rounded-full font-mono text-lg disabled:opacity-25" style={{ background: BRAND.ink, color: BRAND.paper }}>→</button>
         </div>
       </footer>
     </main>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { markQuestionnaireOpened } from "@/lib/candidate-presentation.functions";
-import { BRAND, BrandLogo, Unavailable } from "@/components/candidate/brand";
+import { BRAND, Unavailable, Wordmark } from "@/components/candidate/brand";
 
 export const Route = createFileRoute("/p/$token/cuestionario")({
   loader: async ({ params }) => {
@@ -18,8 +18,8 @@ function Page() {
   const { token } = Route.useParams();
   if (!data.available) return <Unavailable />;
   return (
-    <main className="flex min-h-dvh flex-col px-7 py-7 sm:px-14 sm:py-10" style={{ background: BRAND.paper, color: BRAND.ink }}>
-      <BrandLogo />
+    <main className="flex min-h-dvh flex-col px-7 py-7 sm:px-14 sm:py-10" style={{ background: BRAND.ink, color: BRAND.paper }}>
+      <Wordmark className="text-[8.6vw] sm:text-5xl" />
       <div className="mx-auto flex w-full max-w-[680px] flex-1 flex-col justify-center">
         <h1 className="font-display text-[2.6rem] font-extrabold tracking-[-0.03em] sm:text-6xl">
           Cuestionario<span style={{ color: BRAND.red }}>.</span>
