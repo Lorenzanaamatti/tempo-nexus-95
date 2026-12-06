@@ -1,0 +1,23 @@
+import { expect, test } from "bun:test";
+import { RESPONSE_COLUMNS, RESPONSE_EXPORT_COLUMNS, lastAnswerAt, type CandidateResponse } from "@/lib/candidate-response-table";
+
+const candidate: CandidateResponse = {
+  id: "candidate-1", name: "Candidata de prueba", email: "test@example.com", active: true,
+  created_at: "2026-12-06T10:00:00Z", updated_at: "2026-12-06T12:00:00Z", created_by: null,
+  first_access_at: null, last_access_at: null, max_slide: 7, notes: null, token: "test-token", total_seconds: 0, visit_count: 0,
+  questionnaire_status: "terminado", questionnaire_submitted_at: "2026-12-06T12:00:00Z",
+  questionnaire_answers: { nombre: "Ana", proyectos: "Película A\nSerie B", mensaje: "Gracias", unknown: "No exportar" },
+  questionnaire_answers_at: { nombre: "2026-12-06T10:00:00Z", mensaje: "2026-12-06T11:00:00Z" }, questionnaire_submissions: [],
+};
+test("exporta cada respuesta en su columna sin mezclar identidad ni perder saltos de línea", () => {
+  expect(RESPONSE_COLUMNS.find((c) => c.key === "name")?.get(candidate)).toBe("Candidata de prueba");
+  expect(RESPONSE_COLUMNS.find((c) => c.key === "nombre")?.get(candidate)).toBe("Ana");
+  expect(RESPONSE_COLUMNS.find((c) => c.key === "proyectos")?.get(candidate)).toBe("Película A\nSerie B");
+  expect(RESPONSE_COLUMNS.find((c) => c.key === "mensaje")?.get(candidate)).toBe("Gracias");
+  expect(RESPONSE_COLUMNS.some((c) => c.key === "unknown")).toBe(false);
+});
+test("conserva fechas individuales y no inventa fechas de respuestas antiguas", () => {
+  expect(lastAnswerAt(candidate)).toBe("2026-12-06T11:00:00Z");
+  expect(RESPONSE_EXPORT_COLUMNS.find((c) => c.key === "nombre_at")?.get(candidate)).toContain("06/12/2026");
+  expect(RESPONSE_EXPORT_COLUMNS.find((c) => c.key === "proyectos_at")?.get(candidate)).toBe("");
+});

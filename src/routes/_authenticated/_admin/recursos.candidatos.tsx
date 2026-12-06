@@ -14,6 +14,8 @@ import { deleteCandidate } from "@/lib/delete-candidate";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { CandidateResponsesTable } from "@/components/candidate/responses-table";
 
 export const Route = createFileRoute("/_authenticated/_admin/recursos/candidatos")({
   component: CandidatosPage,
@@ -137,12 +139,16 @@ function CandidatosPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 p-6">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-8 overflow-hidden p-6">
       <div>
         <h1 className="font-display text-3xl font-extrabold">Presentación a candidatos</h1>
         <p className="text-sm text-muted-foreground">Cada candidato recibe un enlace único y solo ve su presentación.</p>
       </div>
 
+      <Tabs defaultValue="responses" className="space-y-6">
+        <TabsList><TabsTrigger value="responses">Respuestas</TabsTrigger><TabsTrigger value="links">Candidatos y enlaces</TabsTrigger></TabsList>
+        <TabsContent value="responses"><CandidateResponsesTable rows={data} onOpen={setOpenId} /></TabsContent>
+        <TabsContent value="links" className="space-y-6">
       <form className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2"
         onSubmit={(e) => { e.preventDefault(); if (form.name.trim()) create.mutate(); }}>
         <Input placeholder="Nombre" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
@@ -201,6 +207,8 @@ function CandidatosPage() {
           </tbody>
         </table>
       </div>
+        </TabsContent>
+      </Tabs>
       {rows.filter((r) => r.id === openId).map((r) => {
         const ans = (r.questionnaire_answers ?? {}) as unknown as Record<string, string>;
         const ansAt = (r.questionnaire_answers_at ?? {}) as unknown as Record<string, string>;

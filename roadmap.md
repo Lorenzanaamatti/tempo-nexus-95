@@ -1,4 +1,5 @@
 # Roadmap portal ROSTER
+- [x] Tabla de respuestas de candidatos y descarga Excel, solo BIG C.
 - [ ] 1 Tarjetas En marcha + casillas Fra. recibida/pagada para artista
 - [ ] 2 Calendario Día/Semana/Mes/Año + retrasos
 - [ ] 3 Inicio: quitar Estado/Tier/Renovación, Próximo hito 10 días, tareas del artista; compositores como responsables
