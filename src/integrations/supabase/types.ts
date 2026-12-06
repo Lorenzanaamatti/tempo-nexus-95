@@ -1111,7 +1111,9 @@ export type Database = {
           name: string
           notes: string | null
           questionnaire_answers: NonNullable<Json>
+          questionnaire_answers_at: NonNullable<Json>
           questionnaire_status: string
+          questionnaire_submissions: NonNullable<Json>
           questionnaire_submitted_at: string | null
           token: string
           total_seconds: number
@@ -1131,7 +1133,9 @@ export type Database = {
           name: string
           notes?: string | null
           questionnaire_answers?: NonNullable<Json>
+          questionnaire_answers_at?: NonNullable<Json>
           questionnaire_status?: string
+          questionnaire_submissions?: NonNullable<Json>
           questionnaire_submitted_at?: string | null
           token?: string
           total_seconds?: number
@@ -1150,7 +1154,9 @@ export type Database = {
           name?: string
           notes?: string | null
           questionnaire_answers?: NonNullable<Json>
+          questionnaire_answers_at?: NonNullable<Json>
           questionnaire_status?: string
+          questionnaire_submissions?: NonNullable<Json>
           questionnaire_submitted_at?: string | null
           token?: string
           total_seconds?: number

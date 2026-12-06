@@ -1,0 +1,1 @@
+ALTER TABLE public.candidate_presentations ADD COLUMN IF NOT EXISTS questionnaire_answers_at jsonb NOT NULL DEFAULT '{}'::jsonb, ADD COLUMN IF NOT EXISTS questionnaire_submissions jsonb NOT NULL DEFAULT '[]'::jsonb;

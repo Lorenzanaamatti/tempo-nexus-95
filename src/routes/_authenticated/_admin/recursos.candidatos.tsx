@@ -26,6 +26,7 @@ function fmtDur(s: number) {
   return m < 60 ? `${m} min ${s % 60} s` : `${Math.floor(m / 60)} h ${m % 60} min`;
 }
 const QLABEL: Record<string, string> = { sin_empezar: "Sin empezar", empezado: "Empezado", terminado: "Terminado" };
+const QFIELD_LABEL: Record<string, string> = Object.fromEntries(QUESTIONNAIRE.flatMap((s) => s.fields.map((f) => [f.id, f.label])));
 type SortKey = "created_at" | "first_access_at" | "last_access_at" | "name";
 
 function CandidatosPage() {
@@ -144,7 +145,11 @@ function CandidatosPage() {
           <tbody>
             {isLoading && <tr><td colSpan={11} className="px-3 py-6 text-center text-muted-foreground">Cargando…</td></tr>}
             {!isLoading && rows.length === 0 && <tr><td colSpan={11} className="px-3 py-6 text-center text-muted-foreground">Aún no hay candidatos.</td></tr>}
-            {rows.map((r) => (
+            {rows.map((r) => {
+              const ans = (r.questionnaire_answers ?? {}) as unknown as Record<string, string>;
+              const ansAt = (r.questionnaire_answers_at ?? {}) as unknown as Record<string, string>;
+              const subs = Array.isArray(r.questionnaire_submissions) ? (r.questionnaire_submissions as unknown as { at: string; answers: Record<string, string> }[]) : [];
+              return (
               <Fragment key={r.id}>
                 <tr className="border-b last:border-0 hover:bg-muted/30">
                   <td className="px-3 py-2">
@@ -169,12 +174,11 @@ function CandidatosPage() {
                       <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">
                         Cuestionario{r.questionnaire_submitted_at ? ` · enviado ${fmt(r.questionnaire_submitted_at)}` : ""}
                       </p>
-                      {Object.keys((r.questionnaire_answers ?? {}) as Record<string, string>).length === 0 ? (
+                      {Object.keys(ans).length === 0 ? (
                         <p className="mb-4 text-sm text-muted-foreground">Sin respuestas.</p>
                       ) : (
                         <div className="mb-4 space-y-4">
                           {QUESTIONNAIRE.map((sec) => {
-                            const ans = r.questionnaire_answers as Record<string, string>;
                             const filled = sec.fields.filter((f) => ans[f.id]);
                             if (!filled.length) return null;
                             return (
@@ -185,12 +189,37 @@ function CandidatosPage() {
                                     <div key={f.id}>
                                       <dt className="text-xs text-muted-foreground">{f.label}</dt>
                                       <dd className="whitespace-pre-wrap text-sm">{ans[f.id]}</dd>
+                                      {ansAt[f.id] && <dd className="text-[11px] text-muted-foreground">escrito el {fmt(ansAt[f.id])}</dd>}
                                     </div>
                                   ))}
                                 </dl>
                               </div>
                             );
                           })}
+                        </div>
+                      )}
+                      {subs.length > 0 && (
+                        <div className="mb-4">
+                          <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">Historial de envíos</p>
+                          <ul className="space-y-1 text-sm">
+                            {subs.map((s, i) => (
+                              <li key={`${s.at}-${i}`}>
+                                <details>
+                                  <summary className="cursor-pointer">
+                                    {i === subs.length - 1 ? "Último envío" : `Envío ${i + 1}`} · {fmt(s.at)} · {Object.keys(s.answers ?? {}).length} respuestas
+                                  </summary>
+                                  <dl className="mt-1 space-y-2 pl-4">
+                                    {Object.entries(s.answers ?? {}).map(([id, v]) => (
+                                      <div key={id}>
+                                        <dt className="text-xs text-muted-foreground">{QFIELD_LABEL[id] ?? id}</dt>
+                                        <dd className="whitespace-pre-wrap text-sm">{v}</dd>
+                                      </div>
+                                    ))}
+                                  </dl>
+                                </details>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       )}
                       <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">Visitas</p>
@@ -205,7 +234,8 @@ function CandidatosPage() {
                   </tr>
                 )}
               </Fragment>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
