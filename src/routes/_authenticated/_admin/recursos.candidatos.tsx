@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { QUESTIONNAIRE } from "@/components/candidate/questionnaire";
 
 export const Route = createFileRoute("/_authenticated/_admin/recursos/candidatos")({
   component: CandidatosPage,
@@ -165,6 +166,33 @@ function CandidatosPage() {
                   <tr className="border-b bg-muted/20">
                     <td colSpan={11} className="px-3 py-3">
                       {r.notes && <p className="mb-2 text-sm"><span className="font-medium">Notas:</span> {r.notes}</p>}
+                      <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">
+                        Cuestionario{r.questionnaire_submitted_at ? ` · enviado ${fmt(r.questionnaire_submitted_at)}` : ""}
+                      </p>
+                      {Object.keys((r.questionnaire_answers ?? {}) as Record<string, string>).length === 0 ? (
+                        <p className="mb-4 text-sm text-muted-foreground">Sin respuestas.</p>
+                      ) : (
+                        <div className="mb-4 space-y-4">
+                          {QUESTIONNAIRE.map((sec) => {
+                            const ans = r.questionnaire_answers as Record<string, string>;
+                            const filled = sec.fields.filter((f) => ans[f.id]);
+                            if (!filled.length) return null;
+                            return (
+                              <div key={sec.title}>
+                                <p className="text-sm font-semibold">{sec.title}</p>
+                                <dl className="mt-1 space-y-2">
+                                  {filled.map((f) => (
+                                    <div key={f.id}>
+                                      <dt className="text-xs text-muted-foreground">{f.label}</dt>
+                                      <dd className="whitespace-pre-wrap text-sm">{ans[f.id]}</dd>
+                                    </div>
+                                  ))}
+                                </dl>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                       <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">Visitas</p>
                       {visits.isLoading ? <p className="text-sm">Cargando…</p> : (visits.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Sin visitas.</p> : (
                         <ul className="space-y-1 text-sm">

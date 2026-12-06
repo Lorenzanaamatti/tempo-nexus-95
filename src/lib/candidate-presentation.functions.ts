@@ -112,3 +112,45 @@ export const markQuestionnaireOpened = createServerFn({ method: "POST" })
     }
     return { available: true };
   });
+
+const answersSchema = z.record(z.string().max(40), z.string().max(8000));
+
+export const getQuestionnaire = createServerFn({ method: "GET" })
+  .inputValidator((d: unknown) => z.object({ token: tokenSchema }).parse(d))
+  .handler(async ({ data }) => {
+    const found = await findActive(data.token);
+    if (!found) return { available: false as const };
+    const { data: q } = await found.db
+      .from("candidate_presentations")
+      .select("questionnaire_answers, questionnaire_submitted_at")
+      .eq("id", found.row.id)
+      .single();
+    return {
+      available: true as const,
+      answers: (q?.questionnaire_answers ?? {}) as Record<string, string>,
+      submittedAt: q?.questionnaire_submitted_at ?? null,
+    };
+  });
+
+export const saveQuestionnaire = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ token: tokenSchema, answers: answersSchema, submit: z.boolean() }).parse(d))
+  .handler(async ({ data }) => {
+    const { QUESTION_IDS } = await import("@/components/candidate/questionnaire");
+    const found = await findActive(data.token);
+    if (!found) return { ok: false };
+    const clean: Record<string, string> = {};
+    for (const id of QUESTION_IDS) {
+      const v = data.answers[id]?.trim();
+      if (v) clean[id] = v;
+    }
+    const now = new Date().toISOString();
+    await found.db
+      .from("candidate_presentations")
+      .update({
+        questionnaire_answers: clean,
+        ...(data.submit ? { questionnaire_status: "terminado", questionnaire_submitted_at: now } : found.row.questionnaire_status === "terminado" ? {} : { questionnaire_status: "empezado" }),
+        updated_at: now,
+      })
+      .eq("id", found.row.id);
+    return { ok: true, submittedAt: data.submit ? now : null };
+  });

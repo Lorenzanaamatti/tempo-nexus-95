@@ -302,6 +302,13 @@
       "when": 1796588290603,
       "tag": "0042_candidate_presentations",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796591043484,
+      "tag": "0043_candidate_questionnaire_answers",
+      "breakpoints": true
     }
   ]
 }

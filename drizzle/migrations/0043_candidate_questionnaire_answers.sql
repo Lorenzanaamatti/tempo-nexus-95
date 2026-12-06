@@ -1,0 +1,1 @@
+ALTER TABLE public.candidate_presentations ADD COLUMN IF NOT EXISTS questionnaire_answers jsonb NOT NULL DEFAULT '{}'::jsonb, ADD COLUMN IF NOT EXISTS questionnaire_submitted_at timestamptz;

@@ -1110,7 +1110,9 @@ export type Database = {
           max_slide: number
           name: string
           notes: string | null
+          questionnaire_answers: NonNullable<Json>
           questionnaire_status: string
+          questionnaire_submitted_at: string | null
           token: string
           total_seconds: number
           updated_at: string
@@ -1128,7 +1130,9 @@ export type Database = {
           max_slide?: number
           name: string
           notes?: string | null
+          questionnaire_answers?: NonNullable<Json>
           questionnaire_status?: string
+          questionnaire_submitted_at?: string | null
           token?: string
           total_seconds?: number
           updated_at?: string
@@ -1145,7 +1149,9 @@ export type Database = {
           max_slide?: number
           name?: string
           notes?: string | null
+          questionnaire_answers?: NonNullable<Json>
           questionnaire_status?: string
+          questionnaire_submitted_at?: string | null
           token?: string
           total_seconds?: number
           updated_at?: string
