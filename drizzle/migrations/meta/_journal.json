@@ -288,6 +288,13 @@
       "when": 1795786373637,
       "tag": "0040_portal_roster_tasks_expenses",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796587889281,
+      "tag": "0041_restrict_fee_ranges_read",
+      "breakpoints": true
     }
   ]
 }
