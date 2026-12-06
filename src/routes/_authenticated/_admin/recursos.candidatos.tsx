@@ -9,10 +9,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { QUESTIONNAIRE } from "@/components/candidate/questionnaire";
+import { Trash2 } from "lucide-react";
+import { deleteCandidate } from "@/lib/delete-candidate";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export const Route = createFileRoute("/_authenticated/_admin/recursos/candidatos")({
   component: CandidatosPage,
-  head: () => ({ meta: [{ title: "Presentación a candidatos | Interesante Compañía" }] }),
+  head: () => ({ meta: [
+    { title: "Presentación a candidatos | Interesante Compañía" },
+    { name: "description", content: "Gestión privada de enlaces, respuestas y visitas de candidatos de Interesante Compañía." },
+    { property: "og:title", content: "Presentación a candidatos | Interesante Compañía" },
+    { property: "og:description", content: "Gestión privada de enlaces, respuestas y visitas de candidatos de Interesante Compañía." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 const TOTAL = 7;
@@ -35,6 +46,7 @@ function CandidatosPage() {
   const [form, setForm] = useState({ name: "", email: "", notes: "" });
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: "created_at", asc: false });
   const [openId, setOpenId] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
 
   const { data = [], isLoading } = useQuery({
     queryKey: ["candidate-presentations"],
@@ -50,8 +62,9 @@ function CandidatosPage() {
     queryKey: ["candidate-presentation-visits", openId],
     enabled: isBigC && !!openId,
     queryFn: async () => {
+      if (!openId) return [];
       const { data, error } = await supabase.from("candidate_presentation_visits").select("*")
-        .eq("presentation_id", openId!).order("started_at", { ascending: false });
+        .eq("presentation_id", openId).order("started_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -80,6 +93,18 @@ function CandidatosPage() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["candidate-presentations"] }),
     onError: (e: Error) => toast.error(e.message),
+  });
+
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteCandidate(supabase, id),
+    onSuccess: async (_, id) => {
+      if (openId === id) setOpenId(null);
+      setToDelete(null);
+      qc.removeQueries({ queryKey: ["candidate-presentation-visits", id] });
+      await qc.invalidateQueries({ queryKey: ["candidate-presentations"] });
+      toast.success("Candidato borrado. Su enlace ya no está disponible.");
+    },
+    onError: () => toast.error("No se ha podido borrar el candidato. Inténtalo de nuevo."),
   });
 
   async function copy(token: string) {
@@ -165,7 +190,12 @@ function CandidatosPage() {
                   <td className="px-3 py-2">{QLABEL[r.questionnaire_status] ?? r.questionnaire_status}</td>
                   <td className="px-3 py-2"><Switch checked={r.active} onCheckedChange={(v) => toggle.mutate({ id: r.id, active: v })} aria-label="Enlace activo" /></td>
                   <td className="px-3 py-2 whitespace-nowrap">{fmt(r.created_at)}</td>
-                  <td className="px-3 py-2"><Button size="sm" variant="outline" onClick={() => copy(r.token)}>Copiar enlace</Button></td>
+                  <td className="px-3 py-2"><div className="flex items-center gap-2">
+                    <Button size="sm" variant="outline" onClick={() => copy(r.token)}>Copiar enlace</Button>
+                    <TooltipProvider><Tooltip><TooltipTrigger asChild>
+                      <Button size="icon" variant="ghost" className="text-destructive" aria-label={`Borrar candidato ${r.name}`} disabled={remove.isPending} onClick={() => setToDelete({ id: r.id, name: r.name })}><Trash2 className="size-4" /></Button>
+                    </TooltipTrigger><TooltipContent>Borrar candidato</TooltipContent></Tooltip></TooltipProvider>
+                  </div></td>
                 </tr>
                 {openId === r.id && (
                   <tr className="border-b bg-muted/20">
@@ -239,6 +269,20 @@ function CandidatosPage() {
           </tbody>
         </table>
       </div>
+      <AlertDialog open={toDelete !== null} onOpenChange={(open) => { if (!open && !remove.isPending) setToDelete(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Borrar a {toDelete?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>Se borrarán su ficha, sus respuestas y el historial de visitas. El enlace enviado dejará de funcionar. Esta acción no se puede deshacer.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={remove.isPending}>Cancelar</AlertDialogCancel>
+            <Button variant="destructive" disabled={remove.isPending} onClick={() => { if (toDelete) remove.mutate(toDelete.id); }}>
+              <Trash2 className="size-4" />{remove.isPending ? "Borrando…" : "Borrar candidato"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
