@@ -20,6 +20,7 @@ import {
   ROSTER_PROSPECT_ESTADO_LABEL,
   type RosterProspectEstado,
 } from "@/lib/kpi-constants";
+import { getOrCreateProspectPresentation, questionnaireBadge, type ProspectPresentation } from "@/lib/candidate-prospects";
 
 export const Route = createFileRoute("/_authenticated/_admin/oportunidades/prospect/$prospectId")({
   component: ProspectDetailPage,
@@ -43,6 +44,7 @@ function ProspectDetailPage() {
   const qc = useQueryClient();
   const [form, setForm] = useState<any>(null);
   const [saving, setSaving] = useState(false);
+  const [creatingPresentation, setCreatingPresentation] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["roster-prospect", prospectId],
@@ -50,6 +52,18 @@ function ProspectDetailPage() {
       const { data, error } = await db.from("roster_prospects").select("*").eq("id", prospectId).maybeSingle();
       if (error) throw error;
       return data as any;
+    },
+  });
+
+  const presentation = useQuery({
+    queryKey: ["candidate-prospect-presentations", prospectId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("candidate_presentations")
+        .select("id, token, active, roster_prospect_id, questionnaire_status, questionnaire_submitted_at")
+        .eq("roster_prospect_id", prospectId)
+        .maybeSingle();
+      if (error) throw error;
+      return data as ProspectPresentation | null;
     },
   });
 
@@ -96,6 +110,33 @@ function ProspectDetailPage() {
     toast.success("Ficha guardada");
     qc.invalidateQueries({ queryKey: ["roster-prospect", prospectId] });
     qc.invalidateQueries({ queryKey: ["roster-prospects"] });
+  }
+
+  async function copyPresentationLink(token: string) {
+    const url = `https://interesante.app/p/${token}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Enlace copiado");
+    } catch {
+      toast.message(url);
+    }
+  }
+
+  async function createPresentation() {
+    setCreatingPresentation(true);
+    try {
+      const result = await getOrCreateProspectPresentation({ id: prospectId, nombre: data.nombre });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["candidate-prospect-presentations"] }),
+        qc.invalidateQueries({ queryKey: ["candidate-presentations"] }),
+      ]);
+      await copyPresentationLink(result.token);
+      toast.success(result.created ? "Presentación creada y vinculada" : "Se ha reutilizado la presentación existente");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se ha podido crear la presentación.");
+    } finally {
+      setCreatingPresentation(false);
+    }
   }
 
   async function remove() {
@@ -182,6 +223,32 @@ function ProspectDetailPage() {
           <Textarea rows={4} value={form.notas ?? ""} onChange={(e) => setForm({ ...form, notas: e.target.value })} />
         </div>
       </div>
+
+      <section className="space-y-3 rounded-md border bg-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-xl font-extrabold title-caps">Presentación y cuestionario</h2>
+          {presentation.data && <Badge variant={presentation.data.questionnaire_status === "terminado" ? "default" : "secondary"}>{questionnaireBadge(presentation.data)}</Badge>}
+        </div>
+        {presentation.isLoading ? (
+          <p className="text-sm text-muted-foreground">Comprobando presentación…</p>
+        ) : presentation.data ? (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Esta ficha y sus respuestas están vinculadas a este fichaje. El enlace {presentation.data.active ? "está activo" : "está desactivado"}.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild><Link to="/recursos/candidatos" search={{ presentationId: presentation.data.id }}>Ver respuestas</Link></Button>
+              <Button variant="outline" onClick={() => void copyPresentationLink(presentation.data!.token)}>Copiar enlace</Button>
+              <Button variant="outline" asChild><a href={`https://interesante.app/p/${presentation.data.token}`} target="_blank" rel="noreferrer">Abrir presentación</a></Button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">Crea la presentación desde esta ficha para que las respuestas queden consolidadas aquí.</p>
+            <Button onClick={() => void createPresentation()} disabled={creatingPresentation}>{creatingPresentation ? "Creando…" : "Crear presentación y copiar enlace"}</Button>
+          </div>
+        )}
+      </section>
 
       <section className="space-y-3">
         <h2 className="font-display text-xl font-extrabold title-caps">Películas en las que participa</h2>

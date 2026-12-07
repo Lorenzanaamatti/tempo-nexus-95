@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { RESPONSE_COLUMNS, RESPONSE_EXPORT_COLUMNS, lastAnswerAt, type CandidateResponse } from "@/lib/candidate-response-table";
+import { RESPONSE_COLUMNS, RESPONSE_EXPORT_COLUMNS, candidateResponseExportMatrix, lastAnswerAt, type CandidateResponse } from "@/lib/candidate-response-table";
 
 const candidate: CandidateResponse = {
-  id: "candidate-1", name: "Candidata de prueba", email: "test@example.com", active: true,
+  id: "candidate-1", name: "Candidata de prueba", email: "test@example.com", active: true, roster_prospect_id: null,
   created_at: "2026-12-06T10:00:00Z", updated_at: "2026-12-06T12:00:00Z", created_by: null,
   first_access_at: null, last_access_at: null, max_slide: 7, notes: null, token: "test-token", total_seconds: 0, visit_count: 0,
   questionnaire_status: "terminado", questionnaire_submitted_at: "2026-12-06T12:00:00Z",
@@ -25,4 +25,13 @@ test("conserva fechas individuales y no inventa fechas de respuestas antiguas", 
   const col = RESPONSE_COLUMNS.find((c) => c.key === "enlaces");
   expect(col?.label).toContain("(anterior)");
   expect(col?.get(old)).toBe("https://ejemplo.com");
+});
+test("el Excel tiene una fila por pregunta y una columna por candidato", () => {
+  const second = { ...candidate, id: "candidate-2", name: "Segundo candidato", questionnaire_answers: { nombre: "Marc" } };
+  const matrix = candidateResponseExportMatrix([candidate, second]);
+  expect(matrix[0]).toEqual(["Pregunta / dato", "Candidata de prueba", "Segundo candidato"]);
+  expect(matrix).toHaveLength(RESPONSE_EXPORT_COLUMNS.length + 1);
+  expect(matrix.every((row) => row.length === 3)).toBe(true);
+  const nameLabel = RESPONSE_COLUMNS.find((column) => column.key === "nombre")!.label;
+  expect(matrix.find((row) => row[0] === nameLabel)?.slice(1)).toEqual(["Ana", "Marc"]);
 });

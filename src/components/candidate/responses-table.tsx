@@ -4,8 +4,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { downloadRowsAsExcel } from "@/components/export-rows-button";
-import { RESPONSE_COLUMNS, RESPONSE_EXPORT_COLUMNS, responseAnswers, lastAnswerAt, type CandidateResponse } from "@/lib/candidate-response-table";
+import { downloadMatrixAsExcel } from "@/components/export-rows-button";
+import { RESPONSE_COLUMNS, candidateResponseExportMatrix, responseAnswers, lastAnswerAt, type CandidateResponse } from "@/lib/candidate-response-table";
 
 export function CandidateResponsesTable({ rows, onOpen }: { rows: CandidateResponse[]; onOpen: (id: string) => void }) {
   const [search, setSearch] = useState("");
@@ -36,7 +36,7 @@ export function CandidateResponsesTable({ rows, onOpen }: { rows: CandidateRespo
 
   async function download() {
     setDownloading(true);
-    try { await downloadRowsAsExcel(filtered, { filename: "respuestas-candidatos", sheetName: "Respuestas", columns: RESPONSE_EXPORT_COLUMNS }); }
+    try { await downloadMatrixAsExcel(candidateResponseExportMatrix(filtered), { filename: "respuestas-candidatos", sheetName: "Respuestas" }); }
     catch { toast.error("No se ha podido descargar la tabla."); }
     finally { setDownloading(false); }
   }

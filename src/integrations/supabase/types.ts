@@ -1115,6 +1115,7 @@ export type Database = {
           questionnaire_status: string
           questionnaire_submissions: NonNullable<Json>
           questionnaire_submitted_at: string | null
+          roster_prospect_id: string | null
           token: string
           total_seconds: number
           updated_at: string
@@ -1137,6 +1138,7 @@ export type Database = {
           questionnaire_status?: string
           questionnaire_submissions?: NonNullable<Json>
           questionnaire_submitted_at?: string | null
+          roster_prospect_id?: string | null
           token?: string
           total_seconds?: number
           updated_at?: string
@@ -1158,12 +1160,21 @@ export type Database = {
           questionnaire_status?: string
           questionnaire_submissions?: NonNullable<Json>
           questionnaire_submitted_at?: string | null
+          roster_prospect_id?: string | null
           token?: string
           total_seconds?: number
           updated_at?: string
           visit_count?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "candidate_presentations_roster_prospect_id_fkey"
+            columns: ["roster_prospect_id"]
+            isOneToOne: false
+            referencedRelation: "roster_prospects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       career_plan_actions: {
         Row: {

@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentRole } from "@/lib/use-role";
@@ -16,8 +16,13 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { CandidateResponsesTable } from "@/components/candidate/responses-table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { getOrCreateProspectPresentation, prospectsWithoutPresentation, type CandidateProspectChoice } from "@/lib/candidate-prospects";
 
 export const Route = createFileRoute("/_authenticated/_admin/recursos/candidatos")({
+  validateSearch: (search: Record<string, unknown>): { presentationId?: string } =>
+    typeof search.presentationId === "string" ? { presentationId: search.presentationId } : {},
   component: CandidatosPage,
   head: () => ({ meta: [
     { title: "Presentación a candidatos | Interesante Compañía" },
@@ -46,10 +51,15 @@ type SortKey = "created_at" | "first_access_at" | "last_access_at" | "name";
 function CandidatosPage() {
   const { isBigC, loading } = useCurrentRole();
   const qc = useQueryClient();
-  const [form, setForm] = useState({ name: "", email: "", notes: "" });
+  const { presentationId } = Route.useSearch();
+  const [form, setForm] = useState({ rosterProspectId: "", name: "", email: "", notes: "" });
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: "created_at", asc: false });
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(presentationId ?? null);
   const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
+
+  useEffect(() => {
+    if (presentationId) setOpenId(presentationId);
+  }, [presentationId]);
 
   const { data = [], isLoading } = useQuery({
     queryKey: ["candidate-presentations"],
@@ -60,6 +70,17 @@ function CandidatosPage() {
       return data ?? [];
     },
   });
+
+  const prospectsQuery = useQuery({
+    queryKey: ["candidate-prospect-choices"],
+    enabled: isBigC,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("roster_prospects").select("id, nombre, rol, ciudad, pais, estado").order("nombre");
+      if (error) throw error;
+      return (data ?? []) as CandidateProspectChoice[];
+    },
+  });
+  const prospects = prospectsQuery.data ?? [];
 
   const visits = useQuery({
     queryKey: ["candidate-presentation-visits", openId],
@@ -75,16 +96,32 @@ function CandidatosPage() {
 
   const create = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.from("candidate_presentations")
-        .insert({ name: form.name.trim(), email: form.email.trim() || null, notes: form.notes.trim() || null })
-        .select("token").single();
-      if (error) throw error;
-      return data.token;
+      const prospect = prospects.find((row) => row.id === form.rosterProspectId);
+      if (!prospect) throw new Error("Selecciona una ficha de «Quiero fichar a».");
+      return getOrCreateProspectPresentation(prospect, { email: form.email, notes: form.notes });
     },
-    onSuccess: async (token) => {
-      setForm({ name: "", email: "", notes: "" });
-      await qc.invalidateQueries({ queryKey: ["candidate-presentations"] });
+    onSuccess: async ({ token }) => {
+      setForm({ rosterProspectId: "", name: "", email: "", notes: "" });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["candidate-presentations"] }),
+        qc.invalidateQueries({ queryKey: ["candidate-prospect-presentations"] }),
+      ]);
       void copy(token);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const linkProspect = useMutation({
+    mutationFn: async ({ id, prospectId }: { id: string; prospectId: string }) => {
+      const { error } = await supabase.from("candidate_presentations").update({ roster_prospect_id: prospectId }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["candidate-presentations"] }),
+        qc.invalidateQueries({ queryKey: ["candidate-prospect-presentations"] }),
+      ]);
+      toast.success("Presentación vinculada con «Quiero fichar a».");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -150,11 +187,20 @@ function CandidatosPage() {
         <TabsContent value="responses"><CandidateResponsesTable rows={data} onOpen={setOpenId} /></TabsContent>
         <TabsContent value="links" className="space-y-6">
       <form className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2"
-        onSubmit={(e) => { e.preventDefault(); if (form.name.trim()) create.mutate(); }}>
-        <Input placeholder="Nombre" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-        <Input placeholder="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        onSubmit={(e) => { e.preventDefault(); if (form.rosterProspectId) create.mutate(); }}>
+        <Select value={form.rosterProspectId} onValueChange={(id) => {
+          const prospect = prospects.find((row) => row.id === id);
+          setForm({ ...form, rosterProspectId: id, name: prospect?.nombre ?? "" });
+        }}>
+          <SelectTrigger aria-label="Ficha previa de Quiero fichar a"><SelectValue placeholder="Selecciona una persona de «Quiero fichar a»" /></SelectTrigger>
+          <SelectContent>
+            {prospectsWithoutPresentation(prospects, data).map((prospect) => <SelectItem key={prospect.id} value={prospect.id}>{prospect.nombre}{prospect.rol ? ` · ${prospect.rol}` : ""}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Input placeholder="Email (opcional)" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <Textarea className="sm:col-span-2" placeholder="Notas internas" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-        <div className="sm:col-span-2"><Button type="submit" disabled={create.isPending}>Crear candidato y copiar enlace</Button></div>
+        <div className="sm:col-span-2"><Button type="submit" disabled={!form.rosterProspectId || create.isPending}>Crear presentación y copiar enlace</Button></div>
+        <p className="text-xs text-muted-foreground sm:col-span-2">Toda presentación parte de una ficha previa de «Quiero fichar a». Si ya existe, se reutiliza el mismo enlace y sus respuestas.</p>
       </form>
 
       <div className="overflow-x-auto rounded-lg border bg-card">
@@ -184,6 +230,7 @@ function CandidatosPage() {
                   <td className="px-3 py-2">
                     <Button type="button" variant="link" className="h-auto p-0 text-left font-medium" onClick={() => setOpenId(r.id)} aria-label={`Abrir ficha de ${r.name}`}>{r.name}</Button>
                     {r.email && <div className="text-xs text-muted-foreground">{r.email}</div>}
+                    {r.roster_prospect_id ? <Link to="/oportunidades/prospect/$prospectId" params={{ prospectId: r.roster_prospect_id }} className="mt-1 block text-xs text-primary hover:underline">Ver ficha de fichaje</Link> : <Badge variant="outline" className="mt-1">Sin vincular</Badge>}
                   </td>
                   <td className="px-3 py-2">{r.first_access_at ? "Sí" : "No"}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{fmt(r.first_access_at)}</td>
@@ -221,6 +268,19 @@ function CandidatosPage() {
                 <DialogDescription>{r.email ?? "Sin email"} · {QLABEL[r.questionnaire_status] ?? r.questionnaire_status}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
+                <div className="rounded-md border bg-muted/20 p-3">
+                  <p className="mb-2 text-xs font-medium uppercase text-muted-foreground">Ficha previa de «Quiero fichar a»</p>
+                  {r.roster_prospect_id ? (
+                    <Link to="/oportunidades/prospect/$prospectId" params={{ prospectId: r.roster_prospect_id }} className="text-sm text-primary hover:underline">Abrir ficha de fichaje</Link>
+                  ) : (
+                    <Select onValueChange={(prospectId) => linkProspect.mutate({ id: r.id, prospectId })} disabled={linkProspect.isPending}>
+                      <SelectTrigger aria-label="Vincular candidato con ficha de fichaje"><SelectValue placeholder="Vincular con una ficha existente…" /></SelectTrigger>
+                      <SelectContent>
+                        {prospectsWithoutPresentation(prospects, data).map((prospect) => <SelectItem key={prospect.id} value={prospect.id}>{prospect.nombre}{prospect.rol ? ` · ${prospect.rol}` : ""}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
                 <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                   <div><dt className="text-muted-foreground">Primer acceso</dt><dd>{fmt(r.first_access_at)}</dd></div>
                   <div><dt className="text-muted-foreground">Último acceso</dt><dd>{fmt(r.last_access_at)}</dd></div>

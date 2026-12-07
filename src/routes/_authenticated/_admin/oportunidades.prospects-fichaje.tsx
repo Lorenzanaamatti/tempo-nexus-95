@@ -20,6 +20,8 @@ import {
   ROSTER_PROSPECT_ESTADO_LABEL,
   type RosterProspectEstado,
 } from "@/lib/kpi-constants";
+import { Badge } from "@/components/ui/badge";
+import { questionnaireBadge, type ProspectPresentation } from "@/lib/candidate-prospects";
 
 export const Route = createFileRoute("/_authenticated/_admin/oportunidades/prospects-fichaje")({
   head: () => ({
@@ -80,6 +82,19 @@ function ProspectsFichajePage() {
       return (data ?? []) as Row[];
     },
   });
+
+  const presentationsQuery = useQuery({
+    queryKey: ["candidate-prospect-presentations"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("candidate_presentations")
+        .select("id, token, active, roster_prospect_id, questionnaire_status, questionnaire_submitted_at");
+      if (error) throw error;
+      return (data ?? []) as ProspectPresentation[];
+    },
+  });
+  const presentationByProspect = useMemo(() => new Map(
+    (presentationsQuery.data ?? []).filter((row) => row.roster_prospect_id).map((row) => [row.roster_prospect_id, row] as const),
+  ), [presentationsQuery.data]);
 
   const filtered = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -207,6 +222,7 @@ function ProspectsFichajePage() {
                 <th className="px-3 py-2">Perfil</th>
                 <th className="px-3 py-2">Ciudad / País</th>
                 <th className="px-3 py-2">Estado</th>
+                <th className="px-3 py-2">Cuestionario</th>
                 <th className="px-3 py-2">Primer contacto</th>
                 <th className="px-3 py-2">Decisión</th>
                 <th className="px-3 py-2">Notas</th>
@@ -215,11 +231,14 @@ function ProspectsFichajePage() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((r) => (
+              {filtered.map((r) => {
+                const presentation = presentationByProspect.get(r.id);
+                return (
                 <tr key={r.id} className="border-t border-border align-top">
                   <td className="px-3 py-2">
                     <Input className="h-8 min-w-44 font-display" defaultValue={r.nombre}
                       onBlur={(e) => e.target.value.trim() && e.target.value !== r.nombre && patch(r.id, { nombre: e.target.value.trim() })} />
+                    <Link to="/oportunidades/prospect/$prospectId" params={{ prospectId: r.id }} className="mt-1 block text-xs text-primary hover:underline">Abrir ficha completa</Link>
                     {r.composer_id && (
                       <Link to="/composers/$composerId" params={{ composerId: r.composer_id }} className="mt-1 block text-xs text-primary hover:underline">Ver ficha del roster</Link>
                     )}
@@ -234,6 +253,12 @@ function ProspectsFichajePage() {
                     </div>
                   </td>
                   <td className="px-3 py-2"><EstadoSelect value={r.estado} onChange={(v) => patch(r.id, { estado: v })} compact /></td>
+                  <td className="px-3 py-2">
+                    {presentation ? <div className="space-y-1">
+                      <Badge variant={presentation.questionnaire_status === "terminado" ? "default" : "secondary"}>{questionnaireBadge(presentation)}</Badge>
+                      <Link to="/recursos/candidatos" search={{ presentationId: presentation.id }} className="block text-xs text-primary hover:underline">Ver respuestas</Link>
+                    </div> : <Link to="/oportunidades/prospect/$prospectId" params={{ prospectId: r.id }} className="text-xs text-primary hover:underline">Crear desde la ficha</Link>}
+                  </td>
                   <td className="px-3 py-2">
                     <Input type="date" className="h-8 w-[150px]" defaultValue={r.fecha_primer_contacto ?? ""} onBlur={(e) => patch(r.id, { fecha_primer_contacto: e.target.value || null })} />
                   </td>
@@ -253,7 +278,8 @@ function ProspectsFichajePage() {
                       }} />
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

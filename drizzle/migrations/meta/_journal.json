@@ -316,6 +316,13 @@
       "when": 1796591276087,
       "tag": "0044_candidate_questionnaire_history",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796652185420,
+      "tag": "0045_link_candidate_presentations_to_roster_prospects",
+      "breakpoints": true
     }
   ]
 }

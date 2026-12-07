@@ -33,3 +33,11 @@ export const RESPONSE_EXPORT_COLUMNS = [
     return responseDate(typeof at === "string" ? at : null);
   } })),
 ];
+
+/** Excel vertical: cada fila es un dato o pregunta y cada candidato ocupa una columna. */
+export function candidateResponseExportMatrix(rows: CandidateResponse[]): string[][] {
+  return [
+    ["Pregunta / dato", ...rows.map((row) => row.name)],
+    ...RESPONSE_EXPORT_COLUMNS.map((column) => [column.label, ...rows.map((row) => column.get(row))]),
+  ];
+}

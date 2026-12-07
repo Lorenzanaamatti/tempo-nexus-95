@@ -51,6 +51,24 @@ function autoColumns(rows: any[]): ExportColumn<any>[] {
     .map((k) => ({ key: k, label: prettify(k) }));
 }
 
+export async function downloadMatrixAsExcel(
+  matrix: unknown[][],
+  opts: { filename: string; sheetName?: string; firstColumnWidth?: number; columnWidth?: number },
+) {
+  const XLSX = await import("xlsx");
+  const ws = XLSX.utils.aoa_to_sheet(matrix);
+  const columns = matrix[0]?.length ?? 0;
+  ws["!cols"] = Array.from({ length: columns }, (_, index) => ({
+    wch: index === 0 ? (opts.firstColumnWidth ?? 48) : (opts.columnWidth ?? 52),
+  }));
+  ws["!rows"] = matrix.map((row, index) => ({
+    hpt: index === 0 ? 30 : Math.min(120, Math.max(22, ...row.map((cell) => String(cell ?? "").split("\n").length * 18))),
+  }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, (opts.sheetName ?? "Datos").slice(0, 31));
+  XLSX.writeFile(wb, `${opts.filename}-${stamp()}.xlsx`);
+}
+
 export async function downloadRowsAsExcel<T>(
   rows: T[],
   opts: { filename: string; sheetName?: string; columns?: ExportColumn<T>[] },
