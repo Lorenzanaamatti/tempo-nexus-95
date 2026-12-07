@@ -94,7 +94,7 @@ function Shell() {
       <PageCrumbProvider>
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar role={role} sessionView={sessionView} />
-        <div className="flex flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <SimulatedViewBar />
           <header className="flex h-12 items-center gap-3 border-b border-border bg-background px-4">
             <SidebarTrigger />

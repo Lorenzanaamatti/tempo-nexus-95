@@ -47,9 +47,14 @@ export function CandidateResponsesTable({ rows, onOpen }: { rows: CandidateRespo
       <Select value={status} onValueChange={setStatus}><SelectTrigger className="w-44" aria-label="Estado de respuestas"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas las respuestas</SelectItem><SelectItem value="terminado">Enviadas</SelectItem><SelectItem value="empezado">Sin enviar</SelectItem></SelectContent></Select>
       <label className="text-xs text-muted-foreground">Desde<Input aria-label="Respuestas desde" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
       <label className="text-xs text-muted-foreground">Hasta<Input aria-label="Respuestas hasta" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
-      <Button variant="outline" className="sm:ml-auto" onClick={download} disabled={!filtered.length || downloading}><Download className="size-4" />{downloading ? "Descargando…" : "Descargar Excel"}</Button>
     </div>
-    <div className="flex items-center justify-between"><h2 className="font-display text-xl font-bold">Respuestas</h2><span className="text-sm text-muted-foreground">{filtered.length} candidatos</span></div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="font-display text-xl font-bold">Respuestas</h2>
+      <div className="flex items-center gap-3">
+        <span className="text-sm text-muted-foreground">{filtered.length} candidatos</span>
+        <Button variant="outline" onClick={download} disabled={!filtered.length || downloading}><Download className="size-4" />{downloading ? "Descargando…" : "Descargar Excel"}</Button>
+      </div>
+    </div>
     <div className="max-h-[65dvh] overflow-auto border bg-card">
       <table className="w-full border-collapse text-sm" aria-label="Tabla de respuestas de candidatos">
         <thead className="sticky top-0 z-20 bg-muted"><tr>{RESPONSE_COLUMNS.map((c, i) => <th key={c.key} className={`min-w-64 border-b border-r px-3 py-3 text-left align-top ${i === 0 ? "sticky left-0 z-30 bg-muted" : ""}`}><Button variant="ghost" className="h-auto w-full justify-start whitespace-normal p-0 text-left" onClick={() => setSort({ key: c.key, asc: sort.key === c.key ? !sort.asc : true })}>{c.label}{sort.key === c.key && (sort.asc ? <ArrowUp className="size-4 shrink-0" /> : <ArrowDown className="size-4 shrink-0" />)}</Button></th>)}</tr></thead>
