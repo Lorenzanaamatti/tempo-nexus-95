@@ -20,4 +20,9 @@ test("conserva fechas individuales y no inventa fechas de respuestas antiguas", 
   expect(lastAnswerAt(candidate)).toBe("2026-12-06T11:00:00Z");
   expect(RESPONSE_EXPORT_COLUMNS.find((c) => c.key === "nombre_at")?.get(candidate)).toContain("06/12/2026");
   expect(RESPONSE_EXPORT_COLUMNS.find((c) => c.key === "proyectos_at")?.get(candidate)).toBe("");
+});test("conserva respuestas de preguntas anteriores como columna «(anterior)»", () => {
+  const old = { ...candidate, questionnaire_answers: { enlaces: "https://ejemplo.com" } };
+  const col = RESPONSE_COLUMNS.find((c) => c.key === "enlaces");
+  expect(col?.label).toContain("(anterior)");
+  expect(col?.get(old)).toBe("https://ejemplo.com");
 });

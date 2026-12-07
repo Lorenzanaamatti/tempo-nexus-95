@@ -6,7 +6,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { answerTimes, nextSubmissions } from "@/lib/candidate-questionnaire-times";
 
 const tokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
-export const TOTAL_SLIDES = 7;
+export const TOTAL_SLIDES = 8;
 
 async function findActive(token: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { getCandidatePresentation, startCandidateVisit, trackCandidateProgress } from "@/lib/candidate-presentation.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { SLIDES } from "@/components/candidate/slides";
-import { BRAND, RecDot, Unavailable, Wordmark } from "@/components/candidate/brand";
+import { SLIDES, isDark } from "@/components/candidate/slides";
+import { DeckSlide } from "@/components/candidate/deck-slide";
+import { BRAND, Unavailable } from "@/components/candidate/brand";
 
 export const Route = createFileRoute("/p/$token/")({
   validateSearch: (s: Record<string, unknown>) => z.object({ s: z.coerce.number().optional() }).parse({ s: s["s"] }),
@@ -99,11 +100,14 @@ function Deck() {
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [idx]);
 
   const pad = (n: number) => String(n).padStart(2, "0");
+  const dark = isDark(slide);
+  const fg = dark ? BRAND.paper : BRAND.ink;
+  const bg = dark ? BRAND.ink : BRAND.paper;
 
   return (
     <main
-      className="relative h-dvh overflow-hidden lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-      style={{ background: BRAND.paper, color: BRAND.ink }}
+      className="relative h-dvh overflow-hidden transition-colors duration-500"
+      style={{ background: bg, color: fg }}
       onTouchStart={(e) => { const t = e.touches[0]; if (t) touch.current = { x: t.clientX, y: t.clientY }; }}
       onTouchEnd={(e) => {
         const s = touch.current; const t = e.changedTouches[0]; touch.current = null;
@@ -112,67 +116,27 @@ function Deck() {
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? idx + 2 : idx);
       }}
     >
-      {/* Panel negro: logotipo grande, número y título */}
-      <section className="hidden h-dvh flex-col justify-between p-12 xl:p-16 lg:flex" style={{ background: BRAND.ink, color: BRAND.paper }}>
-        <Wordmark className="text-[3.4vw]" />
-        <div key={`n${idx}`} className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <div className="font-display text-[5vw] font-extrabold leading-[0.8] tracking-[-0.06em]">
-            {pad(idx + 1)}<RecDot size="0.14em" />
-          </div>
-          <h1 style={{ color: BRAND.paper }} className="mt-8 font-display text-[3.4vw] font-normal leading-[1] tracking-[-0.035em]">{slide.title}</h1>
-        </div>
-      </section>
-
-      {/* Contenido */}
-      <div ref={scrollRef} className="h-dvh overflow-y-auto pb-28 lg:pb-0">
-        <section className="flex flex-col gap-10 px-7 pb-10 pt-8 lg:hidden" style={{ background: BRAND.ink, color: BRAND.paper }}>
-          <Wordmark className="text-[8.7vw]" />
-          <div key={`m${idx}`} className="animate-in fade-in duration-500">
-            <div className="font-display text-[34vw] font-extrabold leading-[0.8] tracking-[-0.06em]">
-              {pad(idx + 1)}<RecDot size="0.14em" />
-            </div>
-            <h1 style={{ color: BRAND.paper }} className="mt-6 font-display font-normal text-[11vw] leading-[1] tracking-[-0.035em]">{slide.title}</h1>
-          </div>
-        </section>
-
-        <article key={idx} className="mx-auto flex min-h-full max-w-[600px] lg:max-w-none flex-col justify-center px-7 py-12 animate-in fade-in duration-700 lg:px-[6vw] lg:py-[8vh]">
-          <div className="space-y-6 lg:space-y-[2.2vh]">
-            {slide.blocks.map((b, i) => {
-              if (b.kind === "lead") return (
-                <p key={i} className="font-display text-[1.6rem] font-normal leading-[1.18] tracking-[-0.02em] lg:text-[max(2.6rem,2.7vw)]">{rich(b.text)}</p>
-              );
-              if (b.kind === "list") return (
-                <ul key={i} className="divide-y" style={{ borderColor: BRAND.ink }}>
-                  {b.items.map((it, j) => (
-                    <li key={it} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 py-4 text-[1.0625rem] leading-relaxed lg:text-[max(1.375rem,1.45vw)]" style={{ borderColor: "rgba(13,13,13,0.15)" }}>
-                      <span className="font-mono text-xs pt-1.5" style={{ color: BRAND.red }}>{pad(j + 1)}</span>
-                      <span>{rich(it)}</span>
-                    </li>
-                  ))}
-                </ul>
-              );
-              return <p key={i} className="text-[1.0625rem] leading-[1.6] lg:text-[max(1.375rem,1.55vw)]" style={{ color: "rgba(13,13,13,0.78)" }}>{rich(b.text)}</p>;
-            })}
-          </div>
-          {slide.cta && (
-            <div className="mt-12">
+      <div ref={scrollRef} className="h-dvh overflow-y-auto">
+        <article key={idx} className="flex min-h-full flex-col justify-center px-7 pb-32 pt-10 animate-in fade-in duration-700 lg:px-[6.5vw] lg:pb-[13vh] lg:pt-[8vh]">
+          <DeckSlide
+            slide={slide}
+            cta={
               <Link
                 to="/p/$token/cuestionario"
                 params={{ token }}
                 className="group inline-flex items-center gap-4 rounded-full py-5 pl-8 pr-6 font-display text-xl font-extrabold transition-transform hover:-translate-y-0.5"
                 style={{ background: BRAND.ink, color: BRAND.paper }}
               >
-                Ir al cuestionario
-                <span className="inline-block h-3 w-3 rounded-full" style={{ background: BRAND.red }} />
+                Ir al cuestionario <span aria-hidden>→</span>
               </Link>
-            </div>
-          )}
+            }
+          />
         </article>
       </div>
 
       {/* Navegación */}
-      <footer className="absolute inset-x-0 bottom-0 px-7 pb-6 pt-4 lg:left-[41.666%] lg:px-16 lg:pb-10" style={{ background: `linear-gradient(to top, ${BRAND.paper} 70%, transparent)` }}>
-        <div className="mx-auto flex max-w-[600px] lg:max-w-none lg:px-[6vw] items-center gap-5">
+      <footer className="absolute inset-x-0 bottom-0 px-7 pb-6 pt-6 lg:px-[6.5vw] lg:pb-8" style={{ background: `linear-gradient(to top, ${bg} 65%, transparent)` }}>
+        <div className="flex items-center gap-5">
           <span className="font-mono text-xs tracking-[0.12em]" aria-live="polite">
             <span style={{ color: BRAND.red }}>{pad(idx + 1)}</span>/{pad(total)}
           </span>
@@ -180,21 +144,15 @@ function Deck() {
             {SLIDES.map((_, i) => (
               <button key={i} type="button" onClick={() => go(i + 1)} aria-label={`Ir a ${i + 1}`}
                 className="h-1 flex-1 rounded-full transition-colors"
-                style={{ background: i === idx ? BRAND.red : i < idx ? BRAND.ink : "rgba(13,13,13,0.15)" }} />
+                style={{ background: i === idx ? BRAND.red : i < idx ? fg : dark ? "rgba(247,246,242,0.2)" : "rgba(13,13,13,0.15)" }} />
             ))}
           </div>
           <button type="button" onClick={() => go(idx)} disabled={idx === 0} aria-label="Anterior"
-            className="flex h-11 w-11 items-center justify-center rounded-full border font-mono text-lg disabled:opacity-25" style={{ borderColor: BRAND.ink }}>←</button>
+            className="flex h-11 w-11 items-center justify-center rounded-full border font-mono text-lg disabled:opacity-25" style={{ borderColor: fg }}>←</button>
           <button type="button" onClick={() => go(idx + 2)} disabled={idx === total - 1} aria-label="Siguiente"
-            className="flex h-11 w-11 items-center justify-center rounded-full font-mono text-lg disabled:opacity-25" style={{ background: BRAND.ink, color: BRAND.paper }}>→</button>
+            className="flex h-11 w-11 items-center justify-center rounded-full font-mono text-lg disabled:opacity-25" style={{ background: fg, color: bg }}>→</button>
         </div>
       </footer>
     </main>
-  );
-}
-
-function rich(text: string) {
-  return text.split(/(Interesante Compañía)/g).map((part, i) =>
-    part === "Interesante Compañía" ? <strong key={i} className="font-extrabold">{part}</strong> : part,
   );
 }

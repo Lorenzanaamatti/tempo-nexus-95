@@ -1,79 +1,82 @@
-// Textos literales de la presentación a candidatos. No modificar sin indicación expresa.
-export type SlideBlock = { kind: "p"; text: string } | { kind: "lead"; text: string } | { kind: "list"; items: string[] };
-export type Slide = { kicker: string; title: string; blocks: SlideBlock[]; cta?: boolean };
+// Textos literales de la presentación a candidatos (versión diseñada en Pitch). No modificar sin indicación expresa.
+// Únicas correcciones acordadas: «distintos territorios» y «Interesante Compañía» siempre en negrita (al pintar).
+export type Item = { kicker?: string; title: string; body: string[]; dark?: boolean };
+export type Slide =
+  | { layout: "cover"; dark: true; kicker: string; title: string; topRight: string; footer: string }
+  | { layout: "people"; kicker: string; title: string; intro: string; items: Item[] }
+  | { layout: "cards"; kicker: string; title: string; items: Item[]; note: string; tags: string[]; dark?: boolean }
+  | { layout: "columns"; kicker: string; title: string; intro?: string; items: Item[]; numbered?: boolean; note?: string; dark?: boolean }
+  | { layout: "timeline"; kicker: string; title: string; here: string; items: Item[] }
+  | { layout: "closing"; kicker: string; title: string; body: string[] };
 
 export const SLIDES: Slide[] = [
   {
-    kicker: "01",
-    title: "Nuestra compañía",
-    blocks: [
-      { kind: "lead", text: "Interesante Compañía es una nueva agencia de representación especializada en profesionales de la música para el audiovisual." },
-      { kind: "p", text: "Claudia Pons, directora de Juny Film Composers, y Lourdes Hernández, directora de Plusmusic, supervisora musical y asesora de artistas y compositores, lideran la agencia. Juny Film Composers se integra en Interesante Compañía." },
-      { kind: "p", text: "Interesante Compañía tiene su sede en Barcelona y trabaja con clientes de todo el mundo y para todo el mundo." },
+    layout: "cover", dark: true, kicker: "Presentación de compañía", topRight: "Barcelona · 2026",
+    title: "interesante compañía",
+    footer: "Agencia de representación de compositores y artistas · Bandas sonoras · Música visual",
+  },
+  {
+    layout: "people", kicker: "01 · Nuestra compañía", title: "Representamos al talento musical para el audiovisual",
+    intro: "Una nueva agencia especializada en profesionales de la música para el audiovisual. Con sede en Barcelona, trabajamos con clientes de todo el mundo y para todo el mundo.",
+    items: [
+      { title: "Claudia Pons", kicker: "Directora · Juny Film Composers", body: ["Juny Film Composers se integra en Interesante Compañía."] },
+      { title: "Lourdes Hernández", kicker: "Directora · Plusmusic", body: ["Supervisora musical y asesora de artistas y compositores."] },
     ],
   },
   {
-    kicker: "02",
-    title: "Nuestros clientes",
-    blocks: [
-      { kind: "lead", text: "Representamos a profesionales de la música para el audiovisual:" },
-      {
-        kind: "list",
-        items: [
-          "Compositores y compositoras de bandas sonoras.",
-          "Artistas que crean e interpretan canciones originales.",
-          "Supervisores y asesores musicales.",
-          "Perfiles técnicos y artísticos de distintas categorías: copistas, orquestadores, directores de orquesta, ingenieros de grabación, mezcla y mastering, estudios de grabación, orquestas y ensembles, instrumentistas solistas, cantantes y especialistas en determinados géneros musicales.",
-        ],
-      },
-      { kind: "p", text: "En Interesante Compañía construimos el roster buscando la complementariedad de los perfiles y fomentamos la colaboración y la circulación de oportunidades entre nuestros clientes." },
-      { kind: "p", text: "Trabajamos en proyectos de cine, series, documentales, videojuegos, publicidad, artes escénicas, multimedia y música de concierto." },
+    layout: "cards", kicker: "02 · Nuestros clientes", title: "Una compañía donde las oportunidades circulan",
+    items: [
+      { kicker: "01", title: "Compositores de cine", body: ["Compositoras y compositores de música original para la imagen."] },
+      { kicker: "02", title: "Artistas y canciones", body: ["Artistas que crean e interpretan canciones originales."] },
+      { kicker: "03", title: "Supervisión y asesoría", body: ["Supervisores y asesores musicales."] },
+      { kicker: "04", title: "Perfiles complementarios", dark: true, body: ["Copistas, orquestadores, directores, ingenieros de grabación, mezcla y mastering, estudios, orquestas, solistas, cantantes y especialistas."] },
+    ],
+    note: "Fomentamos la colaboración y la circulación de oportunidades entre nuestros clientes.",
+    tags: ["Cine", "Series", "Documentales", "Videojuegos", "Publicidad", "Artes escénicas", "Multimedia", "Música de concierto"],
+  },
+  {
+    layout: "columns", dark: true, kicker: "03 · Nuestra función",
+    title: "Los proyectos adecuados, en las condiciones necesarias, para la carrera que queremos construir juntos",
+    items: [
+      { kicker: "Paso 01", title: "Estudiamos tu perfil", body: ["Analizamos tu perfil, tu trayectoria y tu posicionamiento actual. Esto nos ayuda a identificar dónde podemos ayudarte y definir juntos un plan de acción."] },
+      { kicker: "Paso 02", title: "Plan a tres años", body: ["Si tenemos una visión compartida, te proponemos un plan con dos objetivos: facturación anual estable y crecimiento sostenido de tu posicionamiento."] },
+      { kicker: "Paso 03", title: "Revisión periódica", body: ["Facturación y posicionamiento no siempre van juntos. Decidimos contigo qué priorizar y revisamos el plan según los resultados."] },
     ],
   },
   {
-    kicker: "03",
-    title: "Nuestra función",
-    blocks: [
-      { kind: "lead", text: "Nuestra función es conseguir para cada cliente los proyectos adecuados, en las mejores condiciones posibles, y que cada uno de ellos sume en la carrera que quiere construir. Para ello trazamos un plan de carrera realista para cada cliente y trabajamos para que ocurra." },
-      { kind: "p", text: "En primer lugar, estudiaremos tu perfil, trayectoria y posicionamiento actual. A partir de este conocimiento, si tu perfil encaja en la agencia, te propondremos un plan de trabajo a tres años con dos objetivos: una facturación anual estable y el crecimiento sostenido de tu posicionamiento profesional." },
-      { kind: "p", text: "Facturación y posicionamiento no siempre van en la misma dirección. El plan parte de dónde estás realmente y nos permite decidir contigo hacia dónde dirigir los esfuerzos y qué oportunidades priorizar. Lo revisaremos periódicamente a la vista de los resultados." },
+    layout: "cards", kicker: "04 · Nuestro trabajo", title: "Por objetivos, ordenado y transparente",
+    items: [
+      { kicker: "Equipo 01", title: "Management", body: ["Se relaciona contigo y establece los criterios y los objetivos de tu carrera.", "Si algo no está funcionando, te dice por qué. Si se abre una oportunidad, te la explica."] },
+      { kicker: "Equipo 02", title: "Agentes", body: ["Gestionan tus trabajos, buscan nuevas oportunidades y negocian los proyectos.", "Son tu equipo diario, trabajan con objetivos a corto y a medio plazo."] },
+      { kicker: "Herramienta", title: "La Compañía", body: ["Portal del Cliente en la app de Interesante Compañía: acceso permanente a pitches, oportunidades en estudio, producciones en curso, hitos de entrega, facturación y evolución de tus objetivos."] },
+    ],
+    note: "Buscamos el crecimiento tanto de nuestros clientes como de la agencia. Nos organizamos en equipos según su función.",
+    tags: [],
+  },
+  {
+    layout: "columns", dark: true, numbered: true, kicker: "05 · Nuestros partners", title: "Con sede en Barcelona y ambición global",
+    items: [
+      { kicker: "01", title: "División internacional", body: ["Representamos a profesionales de distintos territorios y buscamos acuerdos de reciprocidad con agencias afines, para que nuestros clientes puedan estar representados también en esos mercados.", "Estratégicamente miramos a Europa y LATAM."] },
+      { kicker: "02", title: "Partners para cobrar tus derechos", body: ["Estamos cerrando acuerdos con editoriales musicales internacionales para gestionar el cobro de tus derechos de autor, incluso si has firmado acuerdos editoriales con estudios o productoras. Lo mismo es aplicable a empresas de synch, gestores de royalties de intérpretes y similares."] },
     ],
   },
   {
-    kicker: "04",
-    title: "Nuestro trabajo",
-    blocks: [
-      { kind: "lead", text: "Trabajamos por objetivos, de forma ordenada y transparente. Buscamos el crecimiento tanto de nuestros clientes como de la agencia." },
-      { kind: "p", text: "Nos organizamos en equipos según su función. A efectos prácticos, tendrás un equipo de management que se relaciona contigo y establece los criterios y los objetivos de tu carrera, y un equipo de agentes que gestiona tus trabajos, busca nuevas oportunidades y negocia los proyectos." },
-      { kind: "p", text: "Tendrás acceso a tu espacio en la intranet de la compañía, donde podrás consultar los pitches a los que te hemos presentado, las oportunidades en estudio, tus producciones en curso, los hitos de entrega, tu facturación y la evolución de tus objetivos." },
+    layout: "timeline", kicker: "06 · Nuestro timing", title: "Estamos completando nuestro roster", here: "Estamos aquí ↓",
+    items: [
+      { kicker: "Dic 2026 – Ene 2027", title: "Contactos iniciales", body: ["Conocemos y estudiamos perfiles."] },
+      { kicker: "Feb 2027", title: "Entrevistas y onboarding", body: ["Iniciamos las entrevistas y los primeros procesos de incorporación."] },
+      { kicker: "31 Mar 2027", title: "Lanzamiento oficial", body: ["Presentación pública de Interesante Compañía."] },
+      { kicker: "A partir de abril", title: "Incorporaciones progresivas", body: ["Planificamos la comunicación de cada incorporación con el espacio y la atención que merece."] },
     ],
   },
   {
-    kicker: "05",
-    title: "Nuestros partners",
-    blocks: [
-      { kind: "lead", text: "Interesante Compañía tiene una división internacional." },
-      { kind: "p", text: "Representa a profesionales de distintos territorios y busca acuerdos de reciprocidad con agencias de distintos países que compartan su visión y sus objetivos, de forma que algunos de nuestros clientes puedan estar representados también en esos mercados." },
-      { kind: "p", text: "De la misma forma, estamos llegando a acuerdos con editoriales musicales de todo el mundo que puedan gestionar el cobro de tus derechos de autor, incluso cuando hayas firmado acuerdos editoriales con los estudios o las productoras." },
-    ],
-  },
-  {
-    kicker: "06",
-    title: "Nuestro timing",
-    blocks: [
-      { kind: "lead", text: "En estos momentos estamos completando el roster de Interesante Compañía." },
-      { kind: "p", text: "Durante diciembre de 2026 y enero de 2027 conoceremos y estudiaremos perfiles. En febrero de 2027 iniciaremos las entrevistas y los primeros procesos de onboarding." },
-      { kind: "p", text: "El lanzamiento oficial de Interesante Compañía tendrá lugar el 31 de marzo de 2027." },
-      { kind: "p", text: "Las incorporaciones se realizarán de forma progresiva. Planificaremos individualmente la comunicación de cada una y le dedicaremos el espacio y la atención que merece." },
-    ],
-  },
-  {
-    kicker: "07",
-    title: "Tu música",
-    cta: true,
-    blocks: [
-      { kind: "lead", text: "Te hemos contactado porque nos gusta tu música y nos gustaría conocer mejor tu perfil para encontrar una forma de trabajar juntos." },
-      { kind: "p", text: "Para ello te dejamos un link a un cuestionario que puedes responder total o parcialmente. Con tus respuestas prepararemos una reunión en la que te contaremos cómo trabajaríamos contigo, qué creemos que podemos hacer por ti y cómo, y en la que hablaremos también de las condiciones económicas y contractuales de la representación." },
+    layout: "closing", kicker: "07 · Tu música", title: "Nos gusta tu música",
+    body: [
+      "Y por eso queremos conocer mejor tu perfil y tus preferencias y objetivos.",
+      "Si nuestra agencia te parece interesante, puedes responder el cuestionario, total o parcialmente, y lo estudiaremos para pensar en un encaje.",
+      "Después prepararemos una reunión para contarte cómo trabajaríamos contigo y hablar de las condiciones económicas y contractuales.",
     ],
   },
 ];
+
+export const isDark = (s: Slide) => "dark" in s && s.dark === true;
