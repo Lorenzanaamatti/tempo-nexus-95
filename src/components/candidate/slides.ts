@@ -2,7 +2,7 @@
 // Únicas correcciones acordadas: «distintos territorios» y «Interesante Compañía» siempre en negrita (al pintar).
 export type Item = { kicker?: string; title: string; body: string[]; dark?: boolean };
 export type Slide =
-  | { layout: "cover"; dark: true; kicker: string; title: string; topRight: string; footer: string }
+  | { layout: "cover"; dark: true; kicker: string; title: string; footer: string }
   | { layout: "people"; kicker: string; title: string; intro: string; items: Item[] }
   | { layout: "cards"; kicker: string; title: string; items: Item[]; note: string; tags: string[]; dark?: boolean }
   | { layout: "columns"; kicker: string; title: string; intro?: string; items: Item[]; numbered?: boolean; note?: string; dark?: boolean }
@@ -11,7 +11,7 @@ export type Slide =
 
 export const SLIDES: Slide[] = [
   {
-    layout: "cover", dark: true, kicker: "Presentación de compañía", topRight: "Barcelona · 2026",
+    layout: "cover", dark: true, kicker: "Presentación de compañía",
     title: "interesante compañía",
     footer: "Agencia de representación de compositores y artistas · Bandas sonoras · Música visual",
   },

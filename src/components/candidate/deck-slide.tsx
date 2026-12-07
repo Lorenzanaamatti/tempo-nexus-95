@@ -14,11 +14,11 @@ const titleCls = "font-display font-extrabold leading-[1.02] tracking-[-0.035em]
 const bodyCls = "text-[1.05rem] leading-[1.5] lg:text-[max(1.15rem,1.2vw)]";
 const itemTitleCls = "font-display font-extrabold leading-[1.1] tracking-[-0.02em] text-[1.45rem] lg:text-[max(1.6rem,1.75vw)]";
 
-/** Sello «int.»: círculo hueso con letras negras y punto rojo. */
+/** Sello rojo «int.» de la portada. */
 export function Seal({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex aspect-square items-center justify-center rounded-full ${className}`} style={{ background: BRAND.paper, color: BRAND.ink }}>
-      <span className="font-display font-extrabold leading-none tracking-[-0.04em] text-[0.32em]">int<RecDot size="0.22em" /></span>
+    <span role="img" aria-label="Sello rojo int." className={`inline-flex aspect-square shrink-0 items-center justify-center rounded-full ${className}`} style={{ background: BRAND.red, color: BRAND.ink }}>
+      <span className="font-display font-extrabold leading-none text-[0.32em]">int.</span>
     </span>
   );
 }
@@ -63,10 +63,9 @@ export function DeckSlide({ slide, cta }: { slide: Slide; cta: ReactNode }) {
       <div className="flex min-h-full flex-col justify-between gap-12 py-2">
         <div className="flex items-start justify-between gap-4">
           <p className={kickerCls} style={{ color: muted }}>{slide.kicker}</p>
-          <p className={kickerCls} style={{ color: muted }}>{slide.topRight}</p>
+          <Seal className="absolute right-7 top-10 w-16 text-[4rem] lg:right-[6.5vw] lg:top-[8vh] lg:w-24 lg:text-[6rem]" />
         </div>
         <div>
-          <Seal className="w-24 text-[6rem] lg:w-[9vw] lg:text-[9vw]" />
           <div className="mt-8 lg:mt-[4vh]"><Wordmark className="text-[8.4vw] lg:text-[8.6vw]" color={BRAND.paper} /></div>
         </div>
         <p className={kickerCls} style={{ color: muted }}>{slide.footer}</p>
