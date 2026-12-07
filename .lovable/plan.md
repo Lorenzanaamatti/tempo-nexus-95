@@ -41,3 +41,13 @@
 - Rutas `p.$token.index.tsx` y `p.$token.cuestionario.tsx`: solo cambia la presentación; el seguimiento de pantalla leída sigue igual (ahora sobre 8 pantallas).
 - Sin cambios en la base de datos.
 - Revisión en navegador a 1280 de ancho y en móvil; después se publica.
+
+## Ajustes según la segunda versión del PDF
+- Se alternan pantallas oscuras como en el PDF: portada, plan de carrera y sede en Barcelona en negro; el resto en hueso.
+- La portada lleva el sello redondo «int.» sobre negro, el texto «interesante compañía.» grande y los rótulos «Presentación de compañía · Barcelona · 2026».
+- El pie de la portada es «Agencia de representación de compositores y artistas · Bandas sonoras · Música visual». No se incluye el lema prohibido.
+- Pie final del cuestionario: «Gracias · hola@interesante.es».
+
+## Icono de la pestaña (favicon)
+- El icono de toda la app, y de la presentación, es el sello redondo «int.» de la portada del PDF: letras negras sobre círculo hueso.
+- Se extrae del PDF en buena resolución y se guarda como icono real de la app, sustituyendo al actual.
