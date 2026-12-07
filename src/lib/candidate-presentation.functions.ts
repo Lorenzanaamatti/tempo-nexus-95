@@ -134,6 +134,45 @@ export const getQuestionnaire = createServerFn({ method: "GET" })
     };
   });
 
+/** Escritura del cuestionario. Separada para poder probarse con un cliente simulado. */
+type UpdateChain = PromiseLike<{ error: unknown }> & {
+  neq: (column: string, value: unknown) => UpdateChain;
+};
+
+export type CandidateSaveClient = {
+  from: (table: "candidate_presentations") => {
+    update: (values: Record<string, unknown>) => { eq: (column: string, value: unknown) => UpdateChain };
+  };
+};
+
+export async function applyQuestionnaireSave(
+  db: CandidateSaveClient,
+  row: { id: string },
+  input: { clean: Record<string, string>; answersAt: Record<string, string>; now: string; submissions: Json[]; submit: boolean },
+) {
+  const { clean, answersAt, now, submissions, submit } = input;
+  await db
+    .from("candidate_presentations")
+    .update({ questionnaire_answers: clean, questionnaire_answers_at: answersAt, updated_at: now })
+    .eq("id", row.id);
+
+  if (submit) {
+    await db
+      .from("candidate_presentations")
+      .update({ questionnaire_status: "terminado", questionnaire_submitted_at: now, questionnaire_submissions: submissions, updated_at: now })
+      .eq("id", row.id);
+    return;
+  }
+
+  // El autoguardado al salir de un campo puede llegar justo después de enviar.
+  // Lo decide la base de datos: una ficha ya enviada nunca vuelve a «empezado».
+  await db
+    .from("candidate_presentations")
+    .update({ questionnaire_status: "empezado", updated_at: now })
+    .eq("id", row.id)
+    .neq("questionnaire_status", "terminado");
+}
+
 export const saveQuestionnaire = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ token: tokenSchema, answers: answersSchema, submit: z.boolean() }).parse(d))
   .handler(async ({ data }) => {
@@ -153,14 +192,6 @@ export const saveQuestionnaire = createServerFn({ method: "POST" })
     const answersAt = answerTimes(prevAnswers, prevAt, clean, now);
     const history = Array.isArray(row.questionnaire_submissions) ? (row.questionnaire_submissions as Json[]) : [];
     const submissions = nextSubmissions(history, { at: now, answers: clean });
-    await db
-      .from("candidate_presentations")
-      .update({
-        questionnaire_answers: clean,
-        questionnaire_answers_at: answersAt,
-        ...(data.submit ? { questionnaire_status: "terminado", questionnaire_submitted_at: now, questionnaire_submissions: submissions } : row.questionnaire_status === "terminado" ? {} : { questionnaire_status: "empezado" }),
-        updated_at: now,
-      })
-      .eq("id", row.id);
+    await applyQuestionnaireSave(db as unknown as CandidateSaveClient, row, { clean, answersAt, now, submissions, submit: data.submit });
     return { ok: true, submittedAt: data.submit ? now : null };
   });
