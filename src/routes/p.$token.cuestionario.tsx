@@ -110,7 +110,7 @@ function Form({ initial, initialSubmitted }: { initial: Record<string, string>; 
                       <span style={{ color: BRAND.red }}>{fi + 1}.</span> {f.label}
                     </label>
                     {f.size === "short" ? (
-                      <input {...common} type={f.id === "email" ? "email" : f.id === "telefono" ? "tel" : "text"} className={boxBase} />
+                      <input {...common} type={f.id === "email" ? "email" : f.id === "telefono" ? "tel" : "text"} className={boxBase} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const els = Array.from(e.currentTarget.form?.querySelectorAll<HTMLElement>("input, textarea") ?? []); els[els.indexOf(e.currentTarget) + 1]?.focus(); } }} />
                     ) : (
                       <textarea {...common} rows={f.size === "long" ? 7 : 3} className={`${boxBase} resize-y`} />
                     )}
