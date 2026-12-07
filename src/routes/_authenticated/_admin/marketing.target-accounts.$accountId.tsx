@@ -224,12 +224,12 @@ function TargetAccountDetail() {
   }
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
-      <div className="mb-6 flex items-center justify-between gap-4">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <Button asChild variant="ghost" size="sm">
           <Link to="/marketing/target-accounts"><ArrowLeft className="mr-1 h-4 w-4" /> Cuentas objetivo</Link>
         </Button>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <CrmTransferMenu
             actions={[
               {
@@ -268,8 +268,8 @@ function TargetAccountDetail() {
       <div className="mb-6 border-b border-border pb-6">
         <PageCrumb label={form.name} />
         <p className="smallcaps text-muted-foreground">Marketing y Ventas · Cuenta objetivo</p>
-        <div className="mt-2 flex items-center gap-3">
-          <h1 className="font-display text-4xl">{form.name || "Sin nombre"}</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <h1 className="min-w-0 break-words font-display text-3xl sm:text-4xl">{form.name || "Sin nombre"}</h1>
           <Badge variant="outline" className={`rounded-sm ${TARGET_ACCOUNT_STATUS_TONE[form.status]}`}>
             {TARGET_ACCOUNT_STATUS_LABEL[form.status]}
           </Badge>

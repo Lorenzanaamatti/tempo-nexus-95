@@ -123,10 +123,10 @@ export function MarketingLibrary({
   }
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-6 border-b border-border pb-6">
         <p className="smallcaps text-muted-foreground">{eyebrow}</p>
-        <h1 className="mt-1 font-display text-5xl title-caps">{title}</h1>
+        <h1 className="mt-1 font-display text-4xl title-caps sm:text-5xl">{title}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{description}</p>
       </div>
 
@@ -161,8 +161,8 @@ export function MarketingLibrary({
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-2xl">{allCategories.find((c) => c.key === category)?.label ?? category}</h2>
-          <div className="flex items-center gap-2">
-            <div className="inline-flex overflow-hidden rounded-sm border border-border">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <div className="inline-flex max-w-full overflow-x-auto rounded-sm border border-border">
               <ViewBtn active={view === "collections"} onClick={() => setView("collections")} icon={<FolderOpen className="h-3.5 w-3.5" />} label="Colecciones" />
               <ViewBtn active={view === "grid"} onClick={() => setView("grid")} icon={<LayoutGrid className="h-3.5 w-3.5" />} label="Cuadrícula" />
               <ViewBtn active={view === "list"} onClick={() => setView("list")} icon={<ListIcon className="h-3.5 w-3.5" />} label="Lista" />
@@ -173,7 +173,7 @@ export function MarketingLibrary({
 
         {view !== "collections" && (
           <div className="mb-3 flex items-center justify-between gap-2">
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar archivo o colección…" className="h-8 max-w-sm text-sm" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar archivo o colección…" className="h-8 w-full min-w-0 text-sm sm:max-w-sm" />
             <span className="text-xs text-muted-foreground">{filteredFiles.length} archivo(s)</span>
           </div>
         )}

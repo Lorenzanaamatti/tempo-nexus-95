@@ -252,17 +252,17 @@ function FilmografiaIC() {
   );
 
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
-        <div>
+        <div className="min-w-0">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">EMPRESA</p>
-          <h1 className="mt-2 font-display text-5xl font-extrabold title-caps">Filmografía IC</h1>
+          <h1 className="mt-2 font-display text-4xl font-extrabold title-caps sm:text-5xl">Filmografía IC</h1>
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
             Histórico completo de Interesante Compañía: producciones propias, créditos externos del roster y
             producciones españolas en las que IC participó.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
           <ExportRowsButton rows={rows} filename="filmografia-ic" sheetName="Filmografía" />
           <Select value={year} onValueChange={setYear}>
             <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>

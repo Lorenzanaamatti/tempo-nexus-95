@@ -328,12 +328,12 @@ function Inner({
   );
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="smallcaps text-muted-foreground">
           <Link to="/composers" search={{ role: "composer" }} className="hover:text-foreground">Roster</Link> · Ficha
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <CrmTransferMenu
             actions={[
               {
@@ -357,7 +357,7 @@ function Inner({
           <Button asChild size="sm" variant="outline">
             <Link to="/finance" search={{ composerId: c.id }}>Dashboard económico</Link>
           </Button>
-          <span aria-hidden className="mx-2 h-5 w-px bg-border" />
+          <span aria-hidden className="mx-2 hidden h-5 w-px bg-border sm:block" />
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button size="sm" variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
@@ -388,9 +388,9 @@ function Inner({
       <PageCrumb label={c.artistic_name ?? c.full_name} />
       <header className="mb-10 border-b border-border pb-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <input
-              className="w-full max-w-2xl bg-transparent font-display text-5xl outline-none focus:border-b focus:border-primary"
+              className="w-full max-w-2xl bg-transparent font-display text-4xl outline-none focus:border-b focus:border-primary sm:text-5xl"
               value={c.artistic_name ?? c.full_name ?? ""}
               placeholder="Nombre artístico…"
               onChange={(e) => field(c.artistic_name != null ? "artistic_name" : "full_name", e.target.value || null)}

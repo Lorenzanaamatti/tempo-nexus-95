@@ -185,18 +185,18 @@ function SpanishFilmsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-        <div>
+        <div className="min-w-0">
           <p className="smallcaps text-muted-foreground">Inteligencia de mercado</p>
-          <h1 className="mt-1 font-display text-5xl title-caps">Películas ES</h1>
+          <h1 className="mt-1 font-display text-4xl title-caps sm:text-5xl">Películas ES</h1>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             Catálogo de cine español (2021–{CURRENT_YEAR}) importado desde TMDb. Cruza créditos con tu roster
             para detectar oportunidades.
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <div>
               <Label className="smallcaps mb-1 block text-xs">Importar año</Label>
               <Select value={importYear} onValueChange={setImportYear}>
@@ -269,7 +269,7 @@ function SpanishFilmsPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Buscar título…"
-          className="w-64 rounded-sm"
+          className="w-full rounded-sm sm:w-64"
         />
         <Select value={yearFilter} onValueChange={setYearFilter}>
           <SelectTrigger className="w-32 rounded-sm">

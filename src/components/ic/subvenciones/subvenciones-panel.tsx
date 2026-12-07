@@ -80,7 +80,7 @@ export function SubvencionesPanel() {
   }
 
   return (
-    <section className="space-y-6">
+    <section className="min-w-0 space-y-6">
       <Button variant="outline" onClick={() => setPuerta(null)} className="gap-2">
         <ArrowLeft className="h-4 w-4" /> Atrás
       </Button>
@@ -174,7 +174,7 @@ function Bandeja() {
         {lista.map((o) => {
           const dias = diasHasta(o.fecha_limite);
           return (
-            <article key={o.id} className="rounded-md border border-border bg-card p-4">
+            <article key={o.id} className="min-w-0 rounded-md border border-border bg-card p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -191,7 +191,7 @@ function Bandeja() {
                         {o.score_ia}
                       </span>
                     )}
-                    <h3 className="font-semibold text-aubergine">
+                    <h3 className="break-words font-semibold text-aubergine">
                       {o.source_item_url ? (
                         <a
                           href={o.source_item_url}
@@ -224,7 +224,7 @@ function Bandeja() {
                   )}
                 </div>
                 {!verDescartadas && (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       size="sm"
                       onClick={() => decidir.mutate({ o, estado: "aceptada" })}
@@ -322,7 +322,7 @@ function Fuentes() {
 
       {isLoading && <p className="text-sm text-muted-foreground">Cargando…</p>}
 
-      <div className="overflow-x-auto rounded-md border border-border">
+      <div className="max-w-full overflow-x-auto rounded-md border border-border">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>

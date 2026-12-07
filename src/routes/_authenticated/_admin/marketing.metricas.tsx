@@ -24,16 +24,16 @@ function MetricasPage() {
   const composersQ = useLookupComposers();
 
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-8 border-b border-border pb-6">
         <p className="smallcaps text-muted-foreground">Marketing</p>
-        <h1 className="mt-1 font-display text-5xl title-caps">Métricas</h1>
+        <h1 className="mt-1 font-display text-4xl title-caps sm:text-5xl">Métricas</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           Indicadores de presencia digital de Interesante Compañía y de cada representado. Los valores se introducen manualmente.
         </p>
       </div>
 
-      <Tabs defaultValue="ic">
+      <Tabs defaultValue="ic" className="min-w-0">
         <TabsList>
           <TabsTrigger value="ic">IC Global</TabsTrigger>
           <TabsTrigger value="representado">Por representado</TabsTrigger>
@@ -46,7 +46,7 @@ function MetricasPage() {
 
         <TabsContent value="representado" className="mt-6 space-y-10">
           <Select value={composerId} onValueChange={setComposerId}>
-            <SelectTrigger className="w-80"><SelectValue placeholder="Selecciona un representado…" /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-80"><SelectValue placeholder="Selecciona un representado…" /></SelectTrigger>
             <SelectContent className="max-h-72">
               {(composersQ.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.full_name}</SelectItem>)}
             </SelectContent>
@@ -125,12 +125,12 @@ function MetricsTable({ composerId }: { composerId: string | null }) {
   }
 
   return (
-    <section>
+    <section className="min-w-0">
       <h2 className="mb-3 font-display text-2xl title-caps">Plataformas</h2>
       <div className="mb-2 flex justify-end">
         <ExportRowsButton rows={rows} filename="metricas-plataformas" sheetName="Métricas" />
       </div>
-      <div className="overflow-x-auto rounded-sm border border-border">
+      <div className="max-w-full overflow-x-auto rounded-sm border border-border">
         <table className="w-full text-base">
           <thead className="bg-muted/40 text-left">
             <tr>
@@ -172,8 +172,8 @@ function MetricsTable({ composerId }: { composerId: string | null }) {
           </tbody>
         </table>
       </div>
-      <div className="mt-3 flex gap-2">
-        <Input value={nueva} onChange={(e) => setNueva(e.target.value)} placeholder="Añadir plataforma…" className="w-56 rounded-sm" />
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Input value={nueva} onChange={(e) => setNueva(e.target.value)} placeholder="Añadir plataforma…" className="w-full rounded-sm sm:w-56" />
         <Button variant="outline" onClick={addPlatform}><Plus className="mr-1 h-4 w-4" /> Añadir plataforma</Button>
       </div>
     </section>
@@ -236,8 +236,8 @@ function ChecklistTable({ composerId }: { composerId: string | null }) {
           </div>
         ))}
       </div>
-      <div className="mt-3 flex gap-2">
-        <Input value={nueva} onChange={(e) => setNueva(e.target.value)} placeholder="Añadir perfil o plataforma…" className="w-64 rounded-sm" />
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Input value={nueva} onChange={(e) => setNueva(e.target.value)} placeholder="Añadir perfil o plataforma…" className="w-full rounded-sm sm:w-64" />
         <Button
           variant="outline"
           onClick={async () => {

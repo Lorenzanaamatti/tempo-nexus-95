@@ -167,14 +167,14 @@ export function OpportunitiesList({
 
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
-        <div>
+        <div className="min-w-0">
           <p className="smallcaps text-muted-foreground">{eyebrow}</p>
-          <h1 className="mt-1 font-display text-5xl title-caps">{title}</h1>
+          <h1 className="mt-1 font-display text-4xl title-caps sm:text-5xl">{title}</h1>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">{description}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
           {!fixedKinds && (
             <Select value={kindFilter} onValueChange={setKindFilter}>
               <SelectTrigger className="w-56 rounded-sm"><SelectValue /></SelectTrigger>
@@ -226,7 +226,7 @@ export function OpportunitiesList({
               </Select>
             </>
           )}
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar oportunidad…" className="w-56 rounded-sm" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar oportunidad…" className="w-full rounded-sm sm:w-56" />
           {productionMode && (
             <div className="flex flex-wrap gap-2">
               <OpportunityIntakeDialog />

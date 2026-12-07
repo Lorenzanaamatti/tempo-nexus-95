@@ -75,9 +75,9 @@ function SubvencionesPage() {
     navigate({ to: "/oportunidades/subvenciones/$subvencionId", params: { subvencionId: data.id } });
   }
 
-  return <div className="mx-auto max-w-[1700px] px-6 py-10">
+  return <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
     <header className="flex flex-wrap items-end justify-between gap-5 border-b border-border pb-6">
-      <div><p className="smallcaps text-rust">Partners</p><h1 className="mt-1 font-display text-5xl font-extrabold">SUBVENCIONES</h1><p className="mt-2 text-base text-muted-foreground">Expedientes, plazos y financiación pública o privada.</p></div>
+      <div className="min-w-0"><p className="smallcaps text-rust">Partners</p><h1 className="mt-1 font-display text-4xl font-extrabold sm:text-5xl">SUBVENCIONES</h1><p className="mt-2 text-base text-muted-foreground">Expedientes, plazos y financiación pública o privada.</p></div>
       <div className="flex gap-2"><ExportRowsButton rows={rows} filename="subvenciones" sheetName="Subvenciones" /><Button onClick={() => setOpen(true)}><Plus className="mr-2 h-4 w-4" />Nueva subvención</Button></div>
     </header>
     <div className="my-6 grid gap-3 md:grid-cols-4">

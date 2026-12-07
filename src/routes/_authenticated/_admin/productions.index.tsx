@@ -72,11 +72,11 @@ function ProductionsIndex() {
   }
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
-        <div>
+        <div className="min-w-0">
           <p className="smallcaps text-muted-foreground">Producciones</p>
-          <h1 className="mt-1 font-display text-5xl title-caps">Producciones en curso</h1>
+          <h1 className="mt-1 font-display text-4xl title-caps sm:text-5xl">Producciones en curso</h1>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             Cada producción puede tener compositores, artistas y supervisores asignados.
           </p>
@@ -94,7 +94,7 @@ function ProductionsIndex() {
       </div>
 
       <div className="mb-6 flex flex-wrap items-end gap-2 rounded-sm border border-dashed border-border p-4">
-        <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Título" className="w-64" />
+        <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Título" className="w-full sm:w-64" />
         <Select value={newKind} onValueChange={(v) => setNewKind(v as ProductionKind)}>
           <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
           <SelectContent>

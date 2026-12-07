@@ -65,16 +65,16 @@ function IdentidadPage() {
   const ro = !isBigC;
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-        <div>
+        <div className="min-w-0">
           <p className="smallcaps text-muted-foreground">Comunicación</p>
-          <h1 className="mt-1 font-display text-5xl title-caps">Identidad corporativa</h1>
+          <h1 className="mt-1 font-display text-4xl title-caps sm:text-5xl">Identidad corporativa</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Marca, tono, redes y biografías oficiales de Interesante Compañía.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild><Link to="/marketing/brand">Logotipos y archivos</Link></Button>
           {!ro && <Button onClick={save} disabled={saving}>Guardar</Button>}
         </div>
@@ -84,9 +84,9 @@ function IdentidadPage() {
         <h2 className="mb-3 font-display text-2xl title-caps">Paleta de colores</h2>
         <div className="space-y-2">
           {paleta.map((c, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <span className="h-8 w-8 rounded-sm border border-border" style={{ background: c.hex || "transparent" }} />
-              <Input disabled={ro} value={c.nombre} placeholder="Nombre" className="w-56" onChange={(e) => setPaleta(paleta.map((x, j) => j === i ? { ...x, nombre: e.target.value } : x))} />
+            <div key={i} className="flex flex-wrap items-center gap-2">
+              <span className="h-8 w-8 shrink-0 rounded-sm border border-border" style={{ background: c.hex || "transparent" }} />
+              <Input disabled={ro} value={c.nombre} placeholder="Nombre" className="w-full sm:w-56" onChange={(e) => setPaleta(paleta.map((x, j) => j === i ? { ...x, nombre: e.target.value } : x))} />
               <Input disabled={ro} value={c.hex} placeholder="#FF2D16" className="w-40 font-mono" onChange={(e) => setPaleta(paleta.map((x, j) => j === i ? { ...x, hex: e.target.value } : x))} />
               {!ro && <Button variant="ghost" size="icon" onClick={() => setPaleta(paleta.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>}
             </div>
@@ -118,7 +118,7 @@ function IdentidadPage() {
         <h2 className="mb-3 font-display text-2xl title-caps">Redes sociales activas</h2>
         <div className="space-y-2">
           {redes.map((r, i) => (
-            <div key={i} className="flex items-center gap-2">
+            <div key={i} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
               <select
                 disabled={ro}
                 value={r.red}
@@ -128,7 +128,7 @@ function IdentidadPage() {
                 <option value="">Selecciona…</option>
                 {REDES_SOCIALES.map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
-              <Input disabled={ro} value={r.url} placeholder="https://" className="flex-1" onChange={(e) => setRedes(redes.map((x, j) => j === i ? { ...x, url: e.target.value } : x))} />
+              <Input disabled={ro} value={r.url} placeholder="https://" className="min-w-0 flex-1" onChange={(e) => setRedes(redes.map((x, j) => j === i ? { ...x, url: e.target.value } : x))} />
               {!ro && <Button variant="ghost" size="icon" onClick={() => setRedes(redes.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>}
             </div>
           ))}

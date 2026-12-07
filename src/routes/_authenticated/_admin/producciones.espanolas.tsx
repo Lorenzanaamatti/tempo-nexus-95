@@ -219,16 +219,16 @@ function ProduccionesEspanolas() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1400px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
-        <div>
+        <div className="min-w-0">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">OPORTUNIDADES DE VENTAS</p>
-          <h1 className="mt-2 max-w-5xl font-display text-5xl font-extrabold title-caps">CRM de producciones españolas de 2020 en adelante</h1>
+          <h1 className="mt-2 max-w-5xl font-display text-4xl font-extrabold title-caps sm:text-5xl">CRM de producciones españolas de 2020 en adelante</h1>
           <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
             CRM de mercado: cine y series españolas, participe o no Interesante Compañía. Inteligencia de mercado y prospección.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
           <Button onClick={() => runBulkImport(2020)} disabled={bulk.running}>
             {bulk.running ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Download className="mr-1 h-4 w-4" />}
             {bulk.running ? `Importando… ${bulk.label}` : "Importar catálogo 2020–hoy"}
@@ -249,7 +249,7 @@ function ProduccionesEspanolas() {
       <div className="sticky top-0 z-10 -mx-2 mt-6 flex flex-wrap items-center gap-2 bg-background/95 px-2 py-3 backdrop-blur">
         <div className="relative">
           <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input className="w-64 pl-8" placeholder="Buscar título, director, productora…" value={q}
+          <Input className="w-full pl-8 sm:w-64" placeholder="Buscar título, director, productora…" value={q}
             onChange={(e) => { setQ(e.target.value); setTmdbResults(null); }} />
         </div>
         <FilterSelect value={year} onChange={setYear} allLabel="Todos los años" options={years.map((y) => ({ value: String(y), label: String(y) }))} />
@@ -257,7 +257,7 @@ function ProduccionesEspanolas() {
         <FilterSelect value={platform} onChange={setPlatform} allLabel="Todas las plataformas" options={platforms.map((p) => ({ value: p, label: p }))} />
         <FilterSelect value={icFilter} onChange={setIcFilter} allLabel="Todos"
           options={[{ value: "si", label: "IC participó" }]} />
-        <div className="ml-auto flex items-center gap-1 rounded-sm border border-border p-0.5">
+        <div className="flex items-center gap-1 rounded-sm border border-border p-0.5 sm:ml-auto">
           <Button size="sm" variant={view === "lista" ? "secondary" : "ghost"} onClick={() => setView("lista")}>
             <ListIcon className="mr-1 h-4 w-4" /> Lista
           </Button>

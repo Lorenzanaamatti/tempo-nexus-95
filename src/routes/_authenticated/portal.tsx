@@ -60,15 +60,15 @@ function PortalLayout() {
     <div className="portal-shell min-h-screen">
       {/* Top bar */}
       <header className="sticky top-0 z-20 border-b border-[color:var(--portal-border)] bg-[color:var(--portal-bg)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-4">
-          <Link to="/portal" className="flex items-center gap-4">
-            <BrandLogo className="h-10 w-auto object-contain" />
-            <div className="leading-tight border-l border-[color:var(--portal-border)] pl-4">
-              <p className="smallcaps text-[10px] text-[color:var(--portal-muted)]">Portal del representado</p>
-              <p className="font-display text-base text-[color:var(--portal-fg)]">{name}</p>
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
+          <Link to="/portal" className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <BrandLogo className="h-8 w-auto shrink-0 object-contain sm:h-10" />
+            <div className="min-w-0 border-l border-[color:var(--portal-border)] pl-2 leading-tight sm:pl-4">
+              <p className="smallcaps truncate text-[9px] text-[color:var(--portal-muted)] sm:text-[10px]">Portal del representado</p>
+              <p className="truncate font-display text-sm text-[color:var(--portal-fg)] sm:text-base">{name}</p>
             </div>
           </Link>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => signOut()}
@@ -80,7 +80,7 @@ function PortalLayout() {
           </div>
         </div>
         {/* Sub-nav */}
-        <nav className="mx-auto max-w-6xl overflow-x-auto px-6 pb-3">
+        <nav className="mx-auto max-w-6xl overflow-x-auto px-4 pb-3 sm:px-6">
           <ul className="flex gap-5 whitespace-nowrap">
             {NAV.map((item) => {
               const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
@@ -104,7 +104,7 @@ function PortalLayout() {
           </ul>
         </nav>
       </header>
-      <main className="mx-auto max-w-[1700px] px-6 py-10 text-[color:var(--portal-fg)]">
+      <main className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 text-[color:var(--portal-fg)] sm:px-6 sm:py-10">
         <Outlet />
       </main>
     </div>

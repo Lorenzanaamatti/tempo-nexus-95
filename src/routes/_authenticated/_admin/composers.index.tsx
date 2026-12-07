@@ -226,14 +226,14 @@ function ComposersIndex() {
   })();
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-10">
         <RosterDoors selected={role === "todos" ? "complete" : role} />
       </div>
-      <div className="mb-8 flex items-end justify-between gap-6 border-b border-border pb-6">
-        <div>
+      <div className="mb-8 flex flex-col gap-6 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
           <p className="smallcaps text-muted-foreground">Roster</p>
-          <h1 className="mt-1 font-display text-5xl title-caps">{meta.title}</h1>
+          <h1 className="mt-1 font-display text-4xl title-caps sm:text-5xl">{meta.title}</h1>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">{meta.intro}</p>
           {role === "specialist" && (
             <div className="mt-4 space-y-3">
@@ -282,12 +282,12 @@ function ComposersIndex() {
             </div>
           )}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar por nombre, bio o filmografía…"
-            className="w-72 rounded-sm"
+            className="w-full rounded-sm sm:w-72"
           />
           <div className="flex items-center rounded-sm border border-border">
             <button
@@ -328,7 +328,7 @@ function ComposersIndex() {
         </div>
       </div>
 
-      <div className="sticky top-0 z-20 -mx-6 mb-8 border-b border-border bg-background/95 px-6 py-3 backdrop-blur">
+      <div className="sticky top-0 z-20 -mx-4 mb-8 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex flex-wrap items-center rounded-sm border border-border">
             {ROLE_TABS.map((t) => {
@@ -546,14 +546,14 @@ function RosterList({ items, role }: { items: any[]; role: RosterRole }) {
     v === "available" ? "Disponible" : v === "partial" ? "Parcial" : "No disponible";
   return (
     <div className="overflow-hidden rounded-sm border border-border">
-      <table className="w-full text-base">
+      <table className="w-full table-fixed text-base">
         <thead className="border-b border-border bg-muted/40">
           <tr className="text-left">
-            <th className="px-3 py-2 smallcaps text-xs">Nombre</th>
-            {role === "composer" && <th className="px-3 py-2 smallcaps text-xs w-20">Tier</th>}
+            <th className="px-2 py-2 smallcaps text-xs sm:px-3">Nombre</th>
+            {role === "composer" && <th className="w-14 px-2 py-2 smallcaps text-xs sm:w-20 sm:px-3">Tier</th>}
             <th className="hidden px-3 py-2 smallcaps text-xs sm:table-cell">Ubicación</th>
             <th className="hidden px-3 py-2 smallcaps text-xs md:table-cell">Tags</th>
-            <th className="px-3 py-2 smallcaps text-xs w-36">Disponibilidad</th>
+            <th className="w-28 px-2 py-2 smallcaps text-[10px] sm:w-36 sm:px-3 sm:text-xs">Disponibilidad</th>
           </tr>
         </thead>
         <tbody>
@@ -561,7 +561,7 @@ function RosterList({ items, role }: { items: any[]; role: RosterRole }) {
             const tags = tagsOf(c);
             return (
               <tr key={c.id} className="border-b border-border/60 last:border-0 hover:bg-muted/30">
-                <td className="px-3 py-2">
+                <td className="px-2 py-2 sm:px-3">
                   <Link
                     to="/composers/$composerId"
                     params={{ composerId: c.id }}
@@ -582,7 +582,7 @@ function RosterList({ items, role }: { items: any[]; role: RosterRole }) {
                   </Link>
                 </td>
                 {role === "composer" && (
-                  <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{c.tier ?? "—"}</td>
+                  <td className="px-2 py-2 font-mono text-xs text-muted-foreground sm:px-3">{c.tier ?? "—"}</td>
                 )}
                 <td className="hidden px-3 py-2 text-xs text-muted-foreground sm:table-cell">
                   {formatLocation(c.city ?? c.ciudad_origen, c.country ?? c.pais_origen) || "—"}
@@ -597,7 +597,7 @@ function RosterList({ items, role }: { items: any[]; role: RosterRole }) {
                     )}
                   </div>
                 </td>
-                <td className="px-3 py-2 smallcaps text-xs text-muted-foreground">{availability(c.availability)}</td>
+                <td className="px-2 py-2 smallcaps text-[10px] leading-tight text-muted-foreground sm:px-3 sm:text-xs">{availability(c.availability)}</td>
               </tr>
             );
           })}

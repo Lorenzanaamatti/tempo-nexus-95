@@ -63,10 +63,10 @@ function AgentActionsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-6 border-b border-border pb-4">
-        <h1 className="flex items-center gap-3 font-display text-4xl title-caps">
-          <Sparkles className="h-7 w-7 text-primary" />
+        <h1 className="flex items-center gap-3 font-display text-3xl title-caps sm:text-4xl">
+          <Sparkles className="h-7 w-7 shrink-0 text-primary" />
           Acciones de agentes
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -75,7 +75,7 @@ function AgentActionsPage() {
         </p>
       </div>
 
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         {(["pending", "approved", "rejected", "failed", "all"] as const).map((s) => (
           <Button
             key={s}

@@ -134,13 +134,13 @@ function EquipoDetail() {
   const freelance = form.contract_type === "freelance" || form.contract_type === "proveedor";
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
         <div>
           <PageCrumb label={form.full_name || "Miembro"} />
           <h1 className="mt-1 font-display text-4xl title-caps">{[form.full_name, form.last_name].filter(Boolean).join(" ") || "—"}</h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild><Link to="/people/$personId" params={{ personId }}>Funciones y agenda</Link></Button>
           <ConfirmDeleteButton
             onConfirm={remove}
@@ -154,7 +154,7 @@ function EquipoDetail() {
       <section className="mb-10">
         <h2 className="mb-3 font-display text-2xl title-caps">Datos personales</h2>
         <div className="mb-4"><PersonPhotoUploader personId={personId} photoPath={photoPath} onChange={setPhotoPath} /></div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Nombre"><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
           <Field label="Apellidos"><Input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} /></Field>
           <Field label="Email corporativo"><Input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
@@ -187,7 +187,7 @@ function EquipoDetail() {
       <section className="mb-10">
         <h2 className="mb-1 font-display text-2xl title-caps">Datos de contrato</h2>
         <p className="mb-3 text-xs text-muted-foreground">Visible únicamente para BIG C.</p>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Tipo de contrato">
             <Select value={form.contract_type || ""} onValueChange={(v) => setForm({ ...form, contract_type: v })}>
               <SelectTrigger><SelectValue placeholder="Selecciona…" /></SelectTrigger>
@@ -219,7 +219,7 @@ function EquipoDetail() {
               </Field>
             </>
           )}
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             <Field label="Notas de contrato">
               <Textarea rows={3} value={form.contract_notes} onChange={(e) => setForm({ ...form, contract_notes: e.target.value })} />
             </Field>

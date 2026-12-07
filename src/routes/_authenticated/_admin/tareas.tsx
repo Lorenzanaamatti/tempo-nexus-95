@@ -141,7 +141,7 @@ function TareasPage() {
   const today = todayISO();
 
   return (
-    <div className="mx-auto max-w-[1700px] px-6 py-8">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="smallcaps text-muted-foreground">Tareas</p>
@@ -150,7 +150,7 @@ function TareasPage() {
             Área, responsable, fecha de entrada, fecha de entrega y estado en una sola lista.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
           <div className="rounded-sm border border-primary/40 bg-primary/10 px-3 py-2 text-center">
             <div className="font-display text-2xl leading-none text-primary">{dueCount}</div>
             <div className="smallcaps text-[10px] text-muted-foreground">pendientes hoy</div>
@@ -217,7 +217,7 @@ function TareasPage() {
         </section>
       )}
 
-      <div className="sticky top-0 z-30 -mx-6 mb-4 flex flex-wrap items-end gap-2 border-b border-border bg-background px-6 py-2">
+      <div className="sticky top-0 z-30 -mx-4 mb-4 flex flex-wrap items-end gap-2 border-b border-border bg-background px-4 py-2 sm:-mx-6 sm:px-6">
         <span className="smallcaps text-xs text-muted-foreground pb-1.5">Mis tareas</span>
         <Select value={areaFilter} onValueChange={setAreaFilter}>
           <SelectTrigger className="h-8 w-[170px] text-xs"><SelectValue /></SelectTrigger>

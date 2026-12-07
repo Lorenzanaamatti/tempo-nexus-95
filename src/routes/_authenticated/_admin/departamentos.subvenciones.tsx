@@ -17,10 +17,10 @@ export const Route = createFileRoute("/_authenticated/_admin/departamentos/subve
 
 function DepartamentosSubvencionesPage() {
   return (
-    <div className="mx-auto w-full max-w-[1700px] px-6 py-10">
+    <div className="mx-auto w-full min-w-0 max-w-[1700px] px-4 py-6 sm:px-6 sm:py-10">
       <header className="border-b border-border pb-6">
         <p className="smallcaps text-rust">Departamentos</p>
-        <h1 className="mt-1 font-display text-5xl font-extrabold">SUBVENCIONES</h1>
+        <h1 className="mt-1 font-display text-4xl font-extrabold sm:text-5xl">SUBVENCIONES</h1>
         <p className="mt-2 text-base text-muted-foreground">
           Las fuentes se revisan a diario; la bandeja ordena lo detectado por encaje con Interesante.
         </p>
