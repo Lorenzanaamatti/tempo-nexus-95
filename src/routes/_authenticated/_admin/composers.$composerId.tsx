@@ -795,10 +795,10 @@ function Inner({
               onChange={(e) => field("birth_year", e.target.value ? Number(e.target.value) : null)}
             />
           </Field>
-          <Field label="Bio breve (≤300)" className="sm:col-span-2">
+          <Field label={`Bio breve (${(c.bio_short ?? "").length}/600)`} className="sm:col-span-2">
             <Textarea
-              maxLength={300}
-              rows={2}
+              maxLength={600}
+              rows={4}
               value={c.bio_short ?? ""}
               onChange={(e) => field("bio_short", e.target.value || null)}
             />

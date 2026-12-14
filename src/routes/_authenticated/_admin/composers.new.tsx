@@ -129,8 +129,8 @@ function NewComposerPage() {
           <Input id="ownerEmail" type="email" value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} placeholder="Para vincular su acceso al iniciar sesión" maxLength={255} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="bioShort">Bio breve (opcional)</Label>
-          <Textarea id="bioShort" value={bioShort} onChange={(e) => setBioShort(e.target.value)} maxLength={300} rows={3} />
+          <Label htmlFor="bioShort">Bio breve (opcional, hasta 600 caracteres)</Label>
+          <Textarea id="bioShort" value={bioShort} onChange={(e) => setBioShort(e.target.value)} maxLength={600} rows={4} />
         </div>
         <div className="flex gap-3 pt-4">
           <Button type="submit" disabled={busy}>{busy ? "Creando…" : "Crear ficha"}</Button>
