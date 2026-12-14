@@ -18,8 +18,11 @@ const COLUMNS: { key: string; label: string; accent: string }[] = [
 export function CalendarKanban({
   events,
   onMoveTask,
+  columnLabels,
 }: {
   events: FlatCalendarEvent[];
+  /** Nombres de columna propios de una pantalla (p. ej. portal del artista). */
+  columnLabels?: Record<string, string>;
   onMoveTask?: (actionId: string, newDateIso: string) => void;
 }) {
   const byCol = useMemo(() => {
@@ -40,7 +43,7 @@ export function CalendarKanban({
         return (
           <div key={col.key} className={`rounded-sm border-t-2 ${col.accent} border border-border bg-card`}>
             <div className="flex items-center justify-between border-b border-border px-3 py-2">
-              <span className="smallcaps text-xs">{col.label}</span>
+              <span className="smallcaps text-xs">{columnLabels?.[col.key] ?? col.label}</span>
               <span className="text-[10px] text-muted-foreground">{list.length}</span>
             </div>
             <div className="flex flex-col gap-1.5 p-2 max-h-[70vh] overflow-y-auto">
@@ -51,7 +54,7 @@ export function CalendarKanban({
                   const cls = KIND_BAR_ALL[e.kind] ?? "bg-muted border-border text-foreground";
                   const label = e.title ?? ALL_LABELS[e.kind] ?? e.kind;
                   return (
-                    <div key={e.id} className="rounded-sm border border-border bg-background p-2">
+                    <div key={e.id} className={`rounded-sm border border-border bg-background p-2 ${e.color ? "border-l-[3px]" : ""}`} style={e.color ? { borderLeftColor: e.color } : undefined}>
                       <div className="flex items-start justify-between gap-2">
                         <span className={`inline-block rounded-sm border px-1.5 py-[1px] text-[9px] uppercase tracking-wider ${cls}`}>
                           {label}
@@ -80,7 +83,7 @@ export function CalendarKanban({
                             {e.subjectLabel}
                           </Link>
                         ) : (
-                          <span className="font-display text-sm">{e.subjectLabel}</span>
+                          <span className={`font-display text-sm ${e.color ? "font-bold" : ""}`}>{e.subjectLabel}</span>
                         )}
                         <div className="text-[10px] text-muted-foreground">{e.subjectGroup}</div>
                       </div>

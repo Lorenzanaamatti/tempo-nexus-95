@@ -23,6 +23,8 @@ export type FlatCalendarEvent = {
   sourceActionId?: string | null;
   area?: string | null;
   subarea?: string | null;
+  /** Color CSS propio (p. ej. el de la producción en el portal del artista). */
+  color?: string | null;
 };
 
 export function CalendarMonthGrid({

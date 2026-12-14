@@ -4,11 +4,14 @@ import { EmptyState } from "@/components/list-states";
 import { useQuery } from "@tanstack/react-query";
 import { fetchComposerProductions } from "@/lib/composer-productions";
 import { usePortalComposer } from "@/lib/use-portal-composer";
-import { PRODUCTION_STATUS_LABEL, PRODUCTION_KIND_LABEL, type ProductionStatus, type ProductionKind } from "@/lib/production-constants";
 import { formatEUR } from "@/lib/money";
 import { formatDateEs } from "@/lib/dates";
 import { ProductionFinance } from "@/components/production-detail/production-finance";
-import { PortalWorkCalendar } from "@/components/portal/portal-work-calendar";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { IC_FEE_SELECT, currentColumn, feeConfigFromProduction } from "@/lib/production-finance";
+import { isProductionActive } from "@/lib/portal-agenda";
 
 export const Route = createFileRoute("/_authenticated/portal/proyectos")({
   component: Proyectos,
@@ -20,44 +23,32 @@ function Proyectos() {
     queryKey: ["portal-proyectos", composerId],
     enabled: !!composerId,
     queryFn: async () => {
-      const PROD_SELECT = "id, title, kind, status, year, director, production_company, platform, partner, notes, fee_amount, ic_commission_pct, delivery_date, premiere_date, nomination_date, award_date, updated_at";
+      const PROD_SELECT = "id, title, kind, status, year, director, production_company, platform, partner, notes, fee_amount, delivery_date, premiere_date, nomination_date, award_date, updated_at, " + IC_FEE_SELECT;
       const map = new Map<string, any>();
       (await fetchComposerProductions<any>(composerId!, PROD_SELECT)).forEach((p) => map.set(p.id, p));
-      const prods = Array.from(map.values()).sort(
-        (a, b) => new Date(b.updated_at ?? 0).getTime() - new Date(a.updated_at ?? 0).getTime(),
-      );
+      const ids = Array.from(map.keys());
+      const { data: lines } = ids.length
+        ? await supabase.from("production_finance_lines").select("production_id, kind, amount_initial, amount_final, paid_by_agency").in("production_id", ids)
+        : { data: [] as any[] };
+      // Mismos importes que «Seguimiento económico»: un único cálculo para toda la app.
+      const prods = Array.from(map.values())
+        .map((p) => ({ ...p, finance: currentColumn(((lines ?? []) as any[]).filter((l) => l.production_id === p.id), feeConfigFromProduction(p)) }))
+        .sort((a, b) => new Date(b.updated_at ?? 0).getTime() - new Date(a.updated_at ?? 0).getTime());
       return { productions: prods };
     },
   });
 
   const productions = data?.productions ?? [];
 
-  const ACTIVE_STATUSES = new Set<ProductionStatus>([
-    "compositor_confirmado","presupuesto_enviado","presupuesto_confirmado",
-    "contrato_enviado","contrato_negociacion","contrato_firmado",
-    "visuales_entregados","en_composicion","en_produccion","en_mezclas",
-    "entrega_parcial","entrega_total","entregables_completados",
-  ]);
-  const activas = productions.filter((p: any) => ACTIVE_STATUSES.has(p.status as ProductionStatus));
-  const otras = productions.filter((p: any) => !ACTIVE_STATUSES.has(p.status as ProductionStatus));
+  const activas = productions.filter((p: any) => isProductionActive(p.status));
+  const otras = productions.filter((p: any) => !isProductionActive(p.status));
 
   return (
     <div className="space-y-6">
       <header>
-        <h2 className="font-display text-3xl">Proyectos activos</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Producciones gestionadas por IC, sincronizadas con tu ficha en la agencia.</p>
+        <h2 className="font-display text-3xl">Proyectos</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Tus producciones, en marcha y finalizadas, con su seguimiento económico.</p>
       </header>
-      {composerId && (
-        <section className="space-y-3">
-          <div>
-            <h3 className="font-display text-xl">Calendario de trabajo</h3>
-            <p className="text-sm text-muted-foreground">
-              Qué se espera de cada parte y cuándo: agencia, tú y la productora. Elige día, semana, mes o año; las fases retrasadas se marcan en rojo.
-            </p>
-          </div>
-          <PortalWorkCalendar composerId={composerId} />
-        </section>
-      )}
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Cargando…</p>
       ) : (
@@ -79,61 +70,57 @@ function Section({ title, items, muted }: { title: string; items: any[]; muted?:
     <section className="space-y-3">
       <h3 className={`font-display text-xl ${muted ? "text-muted-foreground" : ""}`}>{title}</h3>
       <ul className="space-y-3">
-        {items.map((p) => (
-          <li key={p.id} className="rounded-sm border border-border p-4">
-            <div className="flex items-baseline justify-between gap-4">
-              <div className="min-w-0">
-                <p className="font-display text-lg">{p.title}</p>
-                <p className="text-sm text-muted-foreground">{p.production_company || p.partner || "Productora sin indicar"}</p>
-                <p className="text-sm text-muted-foreground">{p.director ? `Dirección: ${p.director}` : "Director sin indicar"}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {p.kind && (
-                  <span className="smallcaps rounded-sm border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                    {PRODUCTION_KIND_LABEL[p.kind as ProductionKind] ?? p.kind}
-                  </span>
-                )}
-                {p.status && (
-                  <span className="smallcaps rounded-sm bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                    {PRODUCTION_STATUS_LABEL[p.status as ProductionStatus] ?? p.status}
-                  </span>
-                )}
-                {p.year && <span className="smallcaps text-xs text-muted-foreground">{p.year}</span>}
-              </div>
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {p.platform || ""}
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Info label="Entrega" value={formatDateEs(p.delivery_date)} />
-              <Info label="Estreno" value={formatDateEs(p.premiere_date)} />
-              <Info label="Facturación" value={p.fee_amount != null ? formatEUR(p.fee_amount) : "—"} />
-              <Info label="Comisión IC" value={p.ic_commission_pct != null ? `${p.ic_commission_pct}%` : "—"} />
-            </div>
-            {!muted && (
-              <div className="mt-4">
-                <p className="smallcaps mb-2 text-xs text-muted-foreground">Liquidación · seguimiento económico</p>
-                <ProductionFinance productionId={p.id} readOnly artistInvoices />
-              </div>
-            )}
-            {p.notes && (
-              <div className="mt-3 rounded-sm border border-border bg-card/40 p-3">
-                <p className="smallcaps text-xs text-muted-foreground">Notas de la agencia</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm">{p.notes}</p>
-              </div>
-            )}
-          </li>
-        ))}
+        {items.map((p) => <ProjectCard key={p.id} p={p} />)}
       </ul>
     </section>
   );
 }
 
+function ProjectCard({ p }: { p: any }) {
+  const [open, setOpen] = useState(false);
+  const f = p.finance as { ingresos: number; resultado: number; fee: number };
+  const panelId = `seguimiento-${p.id}`;
+  return (
+    <li className="min-w-0 rounded-sm border border-border p-4">
+      <p className="font-display text-lg font-bold">{p.title}</p>
+      <p className="text-sm text-muted-foreground">{p.production_company || p.partner || "Productora sin indicar"}</p>
+      <p className="text-sm text-muted-foreground">{p.director || "Director sin indicar"}</p>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <Info label="Entrega" value={formatDateEs(p.delivery_date)} />
+        <Info label="Facturación" value={formatEUR(f.ingresos || Number(p.fee_amount ?? 0))} />
+        <Info label="Resultado Composer" value={formatEUR(f.resultado)} />
+        <Info label="Fee Agencia" value={formatEUR(f.fee)} />
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-sm border border-border px-3 py-1.5 text-sm hover:bg-muted/40"
+      >
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+        {open ? "Ocultar seguimiento económico" : "Ver seguimiento económico"}
+      </button>
+      {open && (
+        <div id={panelId} className="mt-4 min-w-0 space-y-3">
+          <ProductionFinance productionId={p.id} readOnly artistInvoices />
+          {p.notes && (
+            <div className="rounded-sm border border-border bg-card/40 p-3">
+              <p className="smallcaps text-xs text-muted-foreground">Notas de la agencia</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm">{p.notes}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-sm border border-border bg-card/30 px-2 py-1">
+    <div className="rounded-sm border border-border bg-card/30 px-2 py-1.5">
       <p className="smallcaps text-[10px] text-muted-foreground">{label}</p>
-      <p className="text-xs tabular-nums">{value || "—"}</p>
+      <p className="text-sm tabular-nums">{value || "—"}</p>
     </div>
   );
 }

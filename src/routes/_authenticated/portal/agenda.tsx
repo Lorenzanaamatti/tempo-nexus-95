@@ -1,17 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { KanbanSquare, CalendarDays, GanttChart } from "lucide-react";
+import { KanbanSquare, CalendarDays } from "lucide-react";
 import { fetchComposerProductions } from "@/lib/composer-productions";
 import { supabase } from "@/integrations/supabase/client";
 import { usePortalComposer } from "@/lib/use-portal-composer";
 import { CalendarKanban } from "@/components/calendar-kanban";
-import { CalendarMonthGrid, type FlatCalendarEvent } from "@/components/calendar-month-grid";
-import { TimelineCalendar } from "@/components/timeline-calendar";
-import { computeRange, stepAnchor, rangeLabel, VIEW_LABELS, type CalendarView, type TimelineRow } from "@/lib/calendar-api";
-import { KIND_FAMILY } from "@/lib/calendar-sources";
-import type { AvailabilityKind } from "@/components/availability-editor";
-import type { ExtraKind } from "@/lib/calendar-sources";
+import type { FlatCalendarEvent } from "@/components/calendar-month-grid";
+import { PortalAgendaCalendar, type PortalAgendaEvent, type PortalAgendaView } from "@/components/portal/portal-agenda-calendar";
+import { computeRange, stepAnchor, rangeLabel } from "@/lib/calendar-api";
+import { KIND_FAMILY, EXTRA_KIND_LABELS } from "@/lib/calendar-sources";
+import { AVAILABILITY_LABELS } from "@/components/availability-editor";
+import { AGENDA_CATEGORY_LABEL, assignProductionColors, eventDetail, isProductionActive } from "@/lib/portal-agenda";
+import { projectColorVar } from "@/lib/project-palette";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/portal/agenda")({
@@ -26,7 +27,13 @@ type AgendaEvent = {
   start_date: string;
   end_date: string | null;
   subject_type: string;
+  subject_id: string;
+  source_production_id: string | null;
+  calendar_category: string | null;
 };
+type AgendaProduction = { id: string; title: string; status: string | null; gantt_color: string | null; created_at: string | null };
+
+const KIND_LABELS: Record<string, string> = { ...AVAILABILITY_LABELS, ...EXTRA_KIND_LABELS, produccion_fase: "Fase", produccion: "Producción", facturacion: "Facturación", pago: "Facturado", cobro: "Cobrado" };
 
 const FAMILY_TO_CATEGORY: Record<string, string> = {
   people: "personal",
@@ -45,109 +52,110 @@ const PRESETS = [
   { key: "personal",     label: "Personal",      cats: ["personal"] },
 ] as const;
 
+const VIEWS: { k: PortalAgendaView; label: string }[] = [
+  { k: "day", label: "Día" },
+  { k: "week", label: "Semana" },
+  { k: "month", label: "Mes" },
+];
+
+/** Fecha sin hora leída en horario local (evita que el día baile por la zona horaria). */
+const localDate = (iso: string) => {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+};
+
 function Agenda() {
   const { composerId } = usePortalComposer();
   const { data, isLoading } = useQuery({
     queryKey: ["portal-agenda", composerId],
     enabled: !!composerId,
     queryFn: async () => {
-      const [{ data: person }, { data: prods }] = await Promise.all([
+      const [{ data: person }, prods] = await Promise.all([
         supabase.from("people").select("id").eq("composer_id", composerId!).maybeSingle(),
-        fetchComposerProductions<{ id: string }>(composerId!, "id").then((d) => ({ data: d })),
+        fetchComposerProductions<AgendaProduction>(composerId!, "id, title, status, gantt_color, created_at"),
       ]);
-      const subjects: { type: string; id: string }[] = [
-        { type: "composer", id: composerId! },
-      ];
+      const subjects: { type: string; id: string }[] = [{ type: "composer", id: composerId! }];
       if (person?.id) subjects.push({ type: "person", id: person.id });
-      for (const p of (prods ?? []) as { id: string }[]) subjects.push({ type: "production", id: p.id });
+      for (const p of prods) subjects.push({ type: "production", id: p.id });
 
       const results = await Promise.all(
         subjects.map((s) =>
           supabase
             .from("calendar_events")
-            .select("id, title, note, kind, start_date, end_date, subject_type")
+            .select("id, title, note, kind, start_date, end_date, subject_type, subject_id, source_production_id, calendar_category")
             .eq("subject_type", s.type as any)
             .eq("subject_id", s.id)
             .eq("visible_to_composer" as any, true as any),
         ),
       );
       const seen = new Set<string>();
-      const data: AgendaEvent[] = [];
+      const events: AgendaEvent[] = [];
       for (const r of results) {
-        for (const ev of r.data ?? []) {
+        for (const ev of (r.data ?? []) as unknown as AgendaEvent[]) {
           if (seen.has(ev.id)) continue;
           seen.add(ev.id);
-          data.push(ev as AgendaEvent);
+          events.push(ev);
         }
       }
-      data.sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)));
-      const today = new Date().toISOString().slice(0, 10);
-      const all = data;
-      return {
-        all,
-        upcoming: all.filter((e) => (e.end_date ?? e.start_date) >= today),
-        past: all
-          .filter((e) => (e.end_date ?? e.start_date) < today && e.note)
-          .reverse(),
-      };
+      events.sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)));
+      return { events, productions: prods };
     },
   });
 
-  const [tab, setTab] = useState<"kanban" | "calendar" | "gantt">("kanban");
+  const [tab, setTab] = useState<"calendar" | "kanban">("calendar");
   const [preset, setPreset] = useState<(typeof PRESETS)[number]["key"]>("todos");
+  const [productionId, setProductionId] = useState<string>("all");
   const [anchor, setAnchor] = useState<Date>(() => new Date());
-  const [view, setView] = useState<CalendarView>("month");
+  const [view, setView] = useState<PortalAgendaView>("month");
 
-  const flat: FlatCalendarEvent[] = useMemo(() => {
-    const all = data?.all ?? [];
+  const productions = useMemo(
+    () => [...(data?.productions ?? [])].sort((a, b) => a.title.localeCompare(b.title, "es")),
+    [data],
+  );
+  const colors = useMemo(() => assignProductionColors(productions), [productions]);
+  const activeProds = productions.filter((p) => isProductionActive(p.status));
+  const otherProds = productions.filter((p) => !isProductionActive(p.status));
+
+  const events: PortalAgendaEvent[] = useMemo(() => {
+    const byId = new Map(productions.map((p) => [p.id, p]));
     const cats = PRESETS.find((p) => p.key === preset)!.cats as readonly string[];
-    return all.flatMap((e) => {
-      const family = KIND_FAMILY[e.kind] ?? "tasks";
-      const subjectLabel =
-        e.subject_type === "production" ? "Producción" :
-        e.subject_type === "person" ? "Persona" :
-        e.subject_type === "composer" ? "Compositor" : e.subject_type;
-      const category = FAMILY_TO_CATEGORY[family] ?? "operativo";
+    return (data?.events ?? []).flatMap((e) => {
+      const prodId = e.subject_type === "production" ? e.subject_id : e.source_production_id;
+      const prod = prodId ? byId.get(prodId) : undefined;
+      const category = e.calendar_category && AGENDA_CATEGORY_LABEL[e.calendar_category]
+        ? e.calendar_category
+        : FAMILY_TO_CATEGORY[KIND_FAMILY[e.kind] ?? "tasks"] ?? "operativo";
       if (!cats.includes(category)) return [];
+      if (productionId !== "all" && prod?.id !== productionId) return [];
+      const kindLabel = KIND_LABELS[e.kind] ?? e.kind;
+      const detail = eventDetail(e.title, prod?.title, kindLabel);
       return [{
         id: e.id,
-        start: new Date(e.start_date),
-        end: new Date(e.end_date ?? e.start_date),
-        kind: e.kind,
-        title: e.title ?? undefined,
+        start: localDate(e.start_date),
+        end: localDate(e.end_date ?? e.start_date),
+        primary: prod?.title ?? detail,
+        detail: prod ? detail : kindLabel,
+        categoryLabel: AGENDA_CATEGORY_LABEL[category] ?? category,
+        color: prod ? projectColorVar(colors.get(prod.id)) : null,
         note: e.note,
         category,
-        subjectLabel,
-        subjectGroup: family,
-      } satisfies FlatCalendarEvent];
+        kind: e.kind,
+      }];
     });
-  }, [data, preset]);
+  }, [data, productions, colors, preset, productionId]);
+
+  const kanbanEvents: FlatCalendarEvent[] = useMemo(
+    () => events.map((e) => {
+      const x = e as PortalAgendaEvent & { category: string; kind: string };
+      return {
+        id: x.id, start: x.start, end: x.end, kind: x.kind, title: x.detail, note: x.note ?? null,
+        category: x.category, subjectLabel: x.primary, subjectGroup: x.categoryLabel, color: x.color,
+      };
+    }),
+    [events],
+  );
 
   const range = useMemo(() => computeRange(view, anchor), [view, anchor]);
-
-  const timelineRows: TimelineRow[] = useMemo(() => {
-    const groups = new Map<string, TimelineRow>();
-    for (const e of flat) {
-      const key = e.subjectGroup;
-      if (!groups.has(key)) {
-        groups.set(key, {
-          id: key,
-          group: key,
-          label: key,
-          events: [],
-        });
-      }
-      groups.get(key)!.events.push({
-        id: e.id,
-        start: e.start,
-        end: e.end,
-        kind: e.kind as AvailabilityKind | ExtraKind,
-        title: e.title,
-        note: e.note,
-      });
-    }
-    return Array.from(groups.values());
-  }, [flat]);
 
   return (
     <div className="space-y-6">
@@ -162,89 +170,105 @@ function Agenda() {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-2">
-        <div className="flex flex-wrap items-center gap-1.5 pr-3">
-          {PRESETS.map((p) => (
+      <div className="space-y-3 border-b border-border pb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { k: "calendar" as const, label: "Calendario", icon: CalendarDays },
+            { k: "kanban" as const, label: "Kanban", icon: KanbanSquare },
+          ].map(({ k, label, icon: Icon }) => (
             <button
-              key={p.key}
-              onClick={() => setPreset(p.key)}
-              className={`rounded-full px-3 py-1 text-xs transition ${
-                preset === p.key
-                  ? "bg-gradient-to-r from-[#e85d3a] to-[#c44569] text-white"
-                  : "bg-white/60 text-foreground/70 ring-1 ring-black/5 hover:bg-white"
+              key={k}
+              onClick={() => setTab(k)}
+              aria-pressed={tab === k}
+              className={`inline-flex items-center gap-2 rounded-sm border px-3 py-1.5 text-sm transition-colors ${
+                tab === k
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border text-muted-foreground hover:text-foreground"
               }`}
             >
-              {p.label}
+              <Icon className="h-4 w-4" />
+              {label}
             </button>
           ))}
-        </div>
-        {[
-          { k: "kanban" as const, label: "Kanban", icon: KanbanSquare },
-          { k: "calendar" as const, label: "Calendario", icon: CalendarDays },
-          { k: "gantt" as const, label: "Gantt", icon: GanttChart },
-        ].map(({ k, label, icon: Icon }) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`inline-flex items-center gap-2 rounded-sm border px-3 py-1.5 text-sm transition-colors ${
-              tab === k
-                ? "border-foreground bg-foreground text-background"
-                : "border-border text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Icon className="h-4 w-4" />
-            {label}
-          </button>
-        ))}
-        {(tab === "calendar" || tab === "gantt") && (
-          <div className="ml-auto flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setAnchor(stepAnchor(view, anchor, -1))}>‹</Button>
-            <span className="smallcaps text-xs text-muted-foreground min-w-[140px] text-center">
-              {rangeLabel(view, range.start, range.end)}
-            </span>
-            <Button variant="outline" size="sm" onClick={() => setAnchor(stepAnchor(view, anchor, 1))}>›</Button>
-            <Button variant="outline" size="sm" onClick={() => setAnchor(new Date())}>Hoy</Button>
-            {tab === "gantt" && (
-              <select
-                value={view}
-                onChange={(e) => setView(e.target.value as CalendarView)}
-                className="rounded-sm border border-border bg-background px-2 py-1 text-xs"
-              >
-                {(Object.keys(VIEW_LABELS) as CalendarView[]).map((v) => (
-                  <option key={v} value={v}>{VIEW_LABELS[v]}</option>
+          {tab === "calendar" && (
+            <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+              <div className="flex items-center gap-1" role="group" aria-label="Periodo del calendario">
+                {VIEWS.map((v) => (
+                  <Button key={v.k} size="sm" variant={view === v.k ? "default" : "outline"} aria-pressed={view === v.k} onClick={() => setView(v.k)}>
+                    {v.label}
+                  </Button>
                 ))}
-              </select>
-            )}
+              </div>
+              <div className="flex items-center gap-1">
+                <Button variant="outline" size="sm" aria-label="Periodo anterior" onClick={() => setAnchor(stepAnchor(view, anchor, -1))}>‹</Button>
+                <span className="smallcaps min-w-[120px] text-center text-xs text-muted-foreground">
+                  {rangeLabel(view, range.start, range.end)}
+                </span>
+                <Button variant="outline" size="sm" aria-label="Periodo siguiente" onClick={() => setAnchor(stepAnchor(view, anchor, 1))}>›</Button>
+                <Button variant="outline" size="sm" onClick={() => setAnchor(new Date())}>Hoy</Button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p.key}
+                onClick={() => setPreset(p.key)}
+                aria-pressed={preset === p.key}
+                className={`rounded-full px-3 py-1 text-xs transition ${
+                  preset === p.key
+                    ? "bg-gradient-to-r from-[#e85d3a] to-[#c44569] text-white"
+                    : "bg-white/60 text-foreground/70 ring-1 ring-black/5 hover:bg-white"
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
+          <label className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+            <span className="shrink-0">Producción</span>
+            <select
+              value={productionId}
+              onChange={(e) => setProductionId(e.target.value)}
+              className="min-w-0 max-w-[16rem] rounded-sm border border-border bg-background px-2 py-1 text-xs text-foreground"
+            >
+              <option value="all">Todas</option>
+              {activeProds.length > 0 && (
+                <optgroup label="En marcha">
+                  {activeProds.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                </optgroup>
+              )}
+              {otherProds.length > 0 && (
+                <optgroup label="Otras">
+                  {otherProds.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                </optgroup>
+              )}
+            </select>
+          </label>
+        </div>
+
+        {activeProds.length > 0 && (
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label="Color de cada producción">
+            {activeProds.map((p) => (
+              <li key={p.id} className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: projectColorVar(colors.get(p.id)) }} aria-hidden />
+                {p.title}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Cargando…</p>
-      ) : tab === "kanban" ? (
-        <CalendarKanban events={flat} />
       ) : tab === "calendar" ? (
-        <CalendarMonthGrid anchor={anchor} events={flat} />
-      ) : tab === "gantt" ? (
-        <TimelineCalendar rows={timelineRows} start={range.start} end={range.end} ticks={range.ticks} />
-      ) : null}
-
-      {!isLoading && data?.past?.length ? (
-        <section className="space-y-3">
-          <h3 className="font-display text-xl">Actas de reuniones</h3>
-          <ul className="space-y-3">
-            {data.past.map((e) => (
-              <li key={e.id} className="rounded-sm border border-border p-4">
-                <div className="flex items-baseline justify-between gap-4">
-                  <p className="font-display text-lg">{e.title || "Reunión"}</p>
-                  <span className="smallcaps text-xs text-muted-foreground">{e.start_date}</span>
-                </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm">{e.note}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        <PortalAgendaCalendar view={view} anchor={anchor} events={events} />
+      ) : (
+        <CalendarKanban events={kanbanEvents} columnLabels={{ operativo: "Producciones" }} />
+      )}
     </div>
   );
 }
