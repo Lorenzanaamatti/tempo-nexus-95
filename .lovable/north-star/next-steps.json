@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "run_id": "01a29f7b-2764-7484-ba1e-402281b15a98",
+  "refreshed_at": "2026-12-22T20:41:07.876359565Z",
+  "nudged_at": "2026-12-22T20:29:16.667Z",
+  "period": "Del 15 al 22 de diciembre de 2026",
+  "window": {
+    "from": "2026-12-15",
+    "to": "2026-12-22",
+    "visits": 33
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "assign-all-pitch-composers-on-win",
+      "lane": "polish",
+      "title": "Vincular a todos los compositores del pitch a la producción ganada",
+      "status": "open",
+      "problem": "Los coautores de un pitch ganado no ven la producción como suya",
+      "cause": "Al pulsar «Contrato conseguido» la producción se crea solo con el primer compositor del pitch, así que los demás no la ven en su portal ni cuenta en sus cifras.",
+      "kind": "change",
+      "source": "code",
+      "cta": "Vincular a los coautores",
+      "change": "Añade cada compositor del pitch como representado al crearla, así cada uno la ve y cuenta.",
+      "message": "Cuando gano un pitch con «Contrato conseguido», la producción nueva solo queda a nombre del primer compositor del pitch; los demás compositores del pitch no la ven en su portal ni cuenta en sus cifras de carrera. Quiero que, al ganar el pitch, todos los compositores del pitch queden vinculados como representados de esa producción, sin duplicar a ninguno y también cuando el pitch ya tenía una producción enlazada. Paso assign-all-pitch-composers-on-win de .lovable/north-star/next-steps.json.",
+      "context": "Hallazgo en el código: la acción de ganar un pitch (botón «Contrato conseguido» en la ficha del pitch) crea la producción con un único compositor, el primero de la lista del pitch, y no vincula al resto; no hay nada en la base de datos que los añada después. El portal del representado y sus cifras de carrera leen las producciones donde el compositor es titular o está vinculado como representado, así que los coautores se quedan fuera. Semana leída: 33 visitas, poco tráfico para medir dónde se detienen."
+    },
+    {
+      "id": "run-security-scan",
+      "lane": "launch",
+      "title": "Revisar la seguridad de la app",
+      "status": "open",
+      "problem": "Nadie ha comprobado si un usuario puede ver o cambiar datos de otros",
+      "cause": "La app no tiene ninguna revisión de seguridad a fondo reciente.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Revisar la seguridad",
+      "change": "Comprueba los accesos de cada perfil, así cada compositor ve solo lo suyo.",
+      "message": "Quiero hacer una revisión de seguridad a fondo de la app: la app guarda contratos, facturación y datos de los compositores representados y nunca se ha revisado a fondo. Paso run-security-scan de .lovable/north-star/next-steps.json.",
+      "context": "La app está publicada, tiene inicio de sesión para equipo y compositores y guarda sus contratos, facturación y propuestas. Última revisión de seguridad a fondo: nunca."
+    }
+  ]
+}
